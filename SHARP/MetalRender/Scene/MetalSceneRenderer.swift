@@ -1,4 +1,5 @@
 import Foundation
+import StereoStudioCore
 import Metal
 import MetalKit
 import os
@@ -155,6 +156,7 @@ public class MetalSceneRenderer: NSObject, MTKViewDelegate {
     public var playbackSpeed: Double = 1.0
     public var currentPlaybackTime: Double = 0.0
     private var lastFrameTimestamp: Date? = nil
+    public var isExportingVideo: Bool = false
 
     /// Playback adaptive subsampling step (1 = 100% full quality, 2 = 50% splats during playback)
     public var playbackSplatStep: UInt32 {
@@ -347,6 +349,15 @@ public class MetalSceneRenderer: NSObject, MTKViewDelegate {
         metalKitView.needsDisplay = true
     }
 
+    private func attachSortCompletionRedrawHandler(to splat: SplatRenderer) {
+        splat.onSortComplete = { [weak self] _ in
+            DispatchQueue.main.async {
+                guard let self, !self.isExportingVideo else { return }
+                self.metalKitView.needsDisplay = true
+            }
+        }
+    }
+
     public func load(_ model: URL?) async throws {
         guard model != self.model else { return }
         self.model = model
@@ -378,10 +389,7 @@ public class MetalSceneRenderer: NSObject, MTKViewDelegate {
                 print("[Metal-Load] ⚡️ Fast direct load succeeded (\(fastResult.chunk.splatCount) points) in \(String(format: "%.3f", tFast - t0))s")
                 self.modelBoundingBox = fastResult.boundingBox
 
-                let view = metalKitView
-                splat.onSortComplete = { _ in
-                    DispatchQueue.main.async { view.needsDisplay = true }
-                }
+                attachSortCompletionRedrawHandler(to: splat)
                 await splat.addChunk(fastResult.chunk, sortByLocality: false)
                 splatRenderer = splat
                 metalKitView.needsDisplay = true
@@ -409,10 +417,7 @@ public class MetalSceneRenderer: NSObject, MTKViewDelegate {
 
         let chunk = try SplatChunk(device: device, from: points)
 
-        let view = metalKitView
-        splat.onSortComplete = { _ in
-            DispatchQueue.main.async { view.needsDisplay = true }
-        }
+        attachSortCompletionRedrawHandler(to: splat)
         await splat.addChunk(chunk, sortByLocality: false)
         splatRenderer = splat
         metalKitView.needsDisplay = true
@@ -656,6 +661,64 @@ public class MetalSceneRenderer: NSObject, MTKViewDelegate {
         }
         let (leftViewport, rightViewport) = fullSizeEyeViewports
         splatRenderer.updateSortPose(forViewports: [leftViewport, rightViewport], force: true)
+        splatRenderer.afterNextSort(completion)
+    }
+
+    private func makeFullEyeViewports(for size: CGSize) -> (left: SplatRenderer.ViewportDescriptor, right: SplatRenderer.ViewportDescriptor) {
+        let width = Int(size.width)
+        let height = Int(size.height)
+        let aspect = Float(size.width / max(1.0, size.height))
+        let pairFull = computeSplatStereoCameras(aspectRatio: aspect)
+        let viewport = MTLViewport(originX: 0, originY: 0, width: size.width, height: size.height, znear: 0, zfar: 1)
+        let screenSize = SIMD2(x: width, y: height)
+        return (
+            SplatRenderer.ViewportDescriptor(viewport: viewport, projectionMatrix: pairFull.leftProj, viewMatrix: pairFull.leftView, screenSize: screenSize),
+            SplatRenderer.ViewportDescriptor(viewport: viewport, projectionMatrix: pairFull.rightProj, viewMatrix: pairFull.rightView, screenSize: screenSize)
+        )
+    }
+
+    private func makeSBSViewports(for size: CGSize) -> [SplatRenderer.ViewportDescriptor] {
+        let height = Int(size.height)
+        let halfW = size.width / 2.0
+        let halfAspect = Float(halfW / max(1.0, size.height))
+        let pairSBS = computeSplatStereoCameras(aspectRatio: halfAspect)
+        let screenSize = SIMD2(x: Int(halfW), y: height)
+        let leftViewport = MTLViewport(originX: 0, originY: 0, width: halfW, height: size.height, znear: 0, zfar: 1)
+        let rightViewport = MTLViewport(originX: halfW, originY: 0, width: halfW, height: size.height, znear: 0, zfar: 1)
+        return [
+            SplatRenderer.ViewportDescriptor(viewport: leftViewport, projectionMatrix: pairSBS.leftProj, viewMatrix: pairSBS.leftView, screenSize: screenSize),
+            SplatRenderer.ViewportDescriptor(viewport: rightViewport, projectionMatrix: pairSBS.rightProj, viewMatrix: pairSBS.rightView, screenSize: screenSize)
+        ]
+    }
+
+    private func exportSortReferenceViewports(for size: CGSize, isSpatial: Bool, force2D: Bool) -> [SplatRenderer.ViewportDescriptor] {
+        if isSpatial {
+            let (left, right) = makeFullEyeViewports(for: size)
+            return [left, right]
+        }
+        let effectiveMode = force2D ? MetalDisplayMode.twoD : displayMode
+        switch effectiveMode {
+        case .twoD:
+            return [makeFullEyeViewports(for: size).left]
+        case .sbs:
+            return makeSBSViewports(for: size)
+        case .lrrl, .interlaced, .grayAnaglyph, .colorAnaglyph, .duboisAnaglyph:
+            let (left, right) = makeFullEyeViewports(for: size)
+            return [left, right]
+        }
+    }
+
+    /// 動画エクスポート時の解像度・表示モードに一致するカメラ姿勢で深度ソートを強制実行し、完了を待機する
+    public func prepareExportSort(targetSize: CGSize,
+                                  isSpatial: Bool,
+                                  force2D: Bool = false,
+                                  completion: @escaping @Sendable () -> Void) {
+        guard let splatRenderer else {
+            completion()
+            return
+        }
+        let refViewports = exportSortReferenceViewports(for: targetSize, isSpatial: isSpatial, force2D: force2D)
+        splatRenderer.updateSortPose(forViewports: refViewports, force: true)
         splatRenderer.afterNextSort(completion)
     }
 
@@ -1084,6 +1147,9 @@ public class MetalSceneRenderer: NSObject, MTKViewDelegate {
     }
 
     private func drawInternal(in view: MTKView) {
+        // Suppress interactive MTKView redraws during video export so preview rendering cannot contend with export frames or sorter pose
+        guard !isExportingVideo else { return }
+
         // Ensure drawable size stays synchronized with MTKView
         if drawableSize != view.drawableSize {
             drawableSize = view.drawableSize
@@ -1658,7 +1724,10 @@ public class MetalSceneRenderer: NSObject, MTKViewDelegate {
         }
     }
 
-    public func renderSnapshot(targetSize: CGSize? = nil, isSpatial: Bool = false, force2D: Bool = false) -> (image: NSImage?, leftEye: NSImage?, rightEye: NSImage?) {
+    public func renderSnapshot(targetSize: CGSize? = nil,
+                               isSpatial: Bool = false,
+                               force2D: Bool = false,
+                               updateSortPose: Bool = true) -> (image: NSImage?, leftEye: NSImage?, rightEye: NSImage?) {
         guard let splatRenderer else { return (nil, nil, nil) }
         let size = targetSize ?? (drawableSize.width > 0 ? drawableSize : CGSize(width: 1920, height: 1080))
         let width = Int(size.width)
@@ -1676,25 +1745,9 @@ public class MetalSceneRenderer: NSObject, MTKViewDelegate {
 
         guard let commandBuffer = commandQueue.makeCommandBuffer() else { return (nil, nil, nil) }
 
-        let aspect = Float(size.width / max(1.0, size.height))
-        let halfAspect = Float((size.width / 2.0) / max(1.0, size.height))
-        let pairSBS = computeSplatStereoCameras(aspectRatio: halfAspect)
-        let pairFull = computeSplatStereoCameras(aspectRatio: aspect)
-
         do {
             if isSpatial {
-                let leftViewport = SplatRenderer.ViewportDescriptor(
-                    viewport: MTLViewport(originX: 0, originY: 0, width: size.width, height: size.height, znear: 0, zfar: 1),
-                    projectionMatrix: pairFull.leftProj,
-                    viewMatrix: pairFull.leftView,
-                    screenSize: SIMD2(x: width, y: height)
-                )
-                let rightViewport = SplatRenderer.ViewportDescriptor(
-                    viewport: MTLViewport(originX: 0, originY: 0, width: size.width, height: size.height, znear: 0, zfar: 1),
-                    projectionMatrix: pairFull.rightProj,
-                    viewMatrix: pairFull.rightView,
-                    screenSize: SIMD2(x: width, y: height)
-                )
+                let (leftViewport, rightViewport) = makeFullEyeViewports(for: size)
                 _ = try splatRenderer.render(viewports: [leftViewport],
                                              colorTexture: leftTex,
                                              colorStoreAction: .store,
@@ -1704,6 +1757,7 @@ public class MetalSceneRenderer: NSObject, MTKViewDelegate {
                                              accessTimeout: 1.0,
                                              sortTimeout: 1.0,
                                              sortReferenceViewports: [leftViewport, rightViewport],
+                                             updateSortPose: updateSortPose,
                                              lighting: lightingParameters,
                                              to: commandBuffer)
                 _ = try splatRenderer.render(viewports: [rightViewport],
@@ -1715,6 +1769,7 @@ public class MetalSceneRenderer: NSObject, MTKViewDelegate {
                                              accessTimeout: 1.0,
                                              sortTimeout: 1.0,
                                              sortReferenceViewports: [leftViewport, rightViewport],
+                                             updateSortPose: updateSortPose,
                                              lighting: lightingParameters,
                                              to: commandBuffer)
 
@@ -1763,12 +1818,7 @@ public class MetalSceneRenderer: NSObject, MTKViewDelegate {
             let effectiveMode = force2D ? MetalDisplayMode.twoD : displayMode
             switch effectiveMode {
             case .twoD:
-                let leftViewport = SplatRenderer.ViewportDescriptor(
-                    viewport: MTLViewport(originX: 0, originY: 0, width: size.width, height: size.height, znear: 0, zfar: 1),
-                    projectionMatrix: pairFull.leftProj,
-                    viewMatrix: pairFull.leftView,
-                    screenSize: SIMD2(x: width, y: height)
-                )
+                let (leftViewport, _) = makeFullEyeViewports(for: size)
                 _ = try splatRenderer.render(viewports: [leftViewport],
                                              colorTexture: leftTex,
                                              colorStoreAction: .store,
@@ -1777,6 +1827,7 @@ public class MetalSceneRenderer: NSObject, MTKViewDelegate {
                                              renderTargetArrayLength: 0,
                                              accessTimeout: 1.0,
                                              sortTimeout: 1.0,
+                                             updateSortPose: updateSortPose,
                                              lighting: lightingParameters,
                                              to: commandBuffer)
                 let copyState = try copyPipelineState()
@@ -1800,25 +1851,16 @@ public class MetalSceneRenderer: NSObject, MTKViewDelegate {
                 }
 
             case .sbs:
-                let halfW = size.width / 2.0
-                let leftViewport = SplatRenderer.ViewportDescriptor(
-                    viewport: MTLViewport(originX: 0, originY: 0, width: halfW, height: size.height, znear: 0, zfar: 1),
-                    projectionMatrix: pairSBS.leftProj,
-                    viewMatrix: pairSBS.leftView,
-                    screenSize: SIMD2(x: Int(halfW), y: height)
-                )
-                let rightViewport = SplatRenderer.ViewportDescriptor(
-                    viewport: MTLViewport(originX: halfW, originY: 0, width: halfW, height: size.height, znear: 0, zfar: 1),
-                    projectionMatrix: pairSBS.rightProj,
-                    viewMatrix: pairSBS.rightView,
-                    screenSize: SIMD2(x: Int(halfW), y: height)
-                )
-                _ = try splatRenderer.render(viewports: [leftViewport, rightViewport],
+                let sbsViewports = makeSBSViewports(for: size)
+                _ = try splatRenderer.render(viewports: sbsViewports,
                                              colorTexture: leftTex,
                                              colorStoreAction: .store,
                                              depthTexture: leftDepth,
                                              rasterizationRateMap: nil,
                                              renderTargetArrayLength: 0,
+                                             accessTimeout: 1.0,
+                                             sortTimeout: 1.0,
+                                             updateSortPose: updateSortPose,
                                              lighting: lightingParameters,
                                              to: commandBuffer)
                 let copyState = try copyPipelineState()
@@ -1842,20 +1884,9 @@ public class MetalSceneRenderer: NSObject, MTKViewDelegate {
                 }
 
             case .lrrl:
-                let leftViewport = SplatRenderer.ViewportDescriptor(
-                    viewport: MTLViewport(originX: 0, originY: 0, width: size.width, height: size.height, znear: 0, zfar: 1),
-                    projectionMatrix: pairFull.leftProj,
-                    viewMatrix: pairFull.leftView,
-                    screenSize: SIMD2(x: width, y: height)
-                )
-                let rightViewport = SplatRenderer.ViewportDescriptor(
-                    viewport: MTLViewport(originX: 0, originY: 0, width: size.width, height: size.height, znear: 0, zfar: 1),
-                    projectionMatrix: pairFull.rightProj,
-                    viewMatrix: pairFull.rightView,
-                    screenSize: SIMD2(x: width, y: height)
-                )
-                _ = try splatRenderer.render(viewports: [leftViewport], colorTexture: leftTex, colorStoreAction: .store, depthTexture: leftDepth, rasterizationRateMap: nil, renderTargetArrayLength: 0, sortReferenceViewports: [leftViewport, rightViewport], lighting: lightingParameters, to: commandBuffer)
-                _ = try splatRenderer.render(viewports: [rightViewport], colorTexture: rightTex, colorStoreAction: .store, depthTexture: rightDepth, rasterizationRateMap: nil, renderTargetArrayLength: 0, sortReferenceViewports: [leftViewport, rightViewport], lighting: lightingParameters, to: commandBuffer)
+                let (leftViewport, rightViewport) = makeFullEyeViewports(for: size)
+                _ = try splatRenderer.render(viewports: [leftViewport], colorTexture: leftTex, colorStoreAction: .store, depthTexture: leftDepth, rasterizationRateMap: nil, renderTargetArrayLength: 0, accessTimeout: 1.0, sortTimeout: 1.0, sortReferenceViewports: [leftViewport, rightViewport], updateSortPose: updateSortPose, lighting: lightingParameters, to: commandBuffer)
+                _ = try splatRenderer.render(viewports: [rightViewport], colorTexture: rightTex, colorStoreAction: .store, depthTexture: rightDepth, rasterizationRateMap: nil, renderTargetArrayLength: 0, accessTimeout: 1.0, sortTimeout: 1.0, sortReferenceViewports: [leftViewport, rightViewport], updateSortPose: updateSortPose, lighting: lightingParameters, to: commandBuffer)
                 let lrrlState = try lrrlPipelineState()
                 if let enc = commandBuffer.makeComputeCommandEncoder() {
                     enc.setComputePipelineState(lrrlState)
@@ -1876,20 +1907,9 @@ public class MetalSceneRenderer: NSObject, MTKViewDelegate {
                 }
 
             case .interlaced:
-                let leftViewport = SplatRenderer.ViewportDescriptor(
-                    viewport: MTLViewport(originX: 0, originY: 0, width: size.width, height: size.height, znear: 0, zfar: 1),
-                    projectionMatrix: pairFull.leftProj,
-                    viewMatrix: pairFull.leftView,
-                    screenSize: SIMD2(x: width, y: height)
-                )
-                let rightViewport = SplatRenderer.ViewportDescriptor(
-                    viewport: MTLViewport(originX: 0, originY: 0, width: size.width, height: size.height, znear: 0, zfar: 1),
-                    projectionMatrix: pairFull.rightProj,
-                    viewMatrix: pairFull.rightView,
-                    screenSize: SIMD2(x: width, y: height)
-                )
-                _ = try splatRenderer.render(viewports: [leftViewport], colorTexture: leftTex, colorStoreAction: .store, depthTexture: leftDepth, rasterizationRateMap: nil, renderTargetArrayLength: 0, sortReferenceViewports: [leftViewport, rightViewport], lighting: lightingParameters, to: commandBuffer)
-                _ = try splatRenderer.render(viewports: [rightViewport], colorTexture: rightTex, colorStoreAction: .store, depthTexture: rightDepth, rasterizationRateMap: nil, renderTargetArrayLength: 0, sortReferenceViewports: [leftViewport, rightViewport], lighting: lightingParameters, to: commandBuffer)
+                let (leftViewport, rightViewport) = makeFullEyeViewports(for: size)
+                _ = try splatRenderer.render(viewports: [leftViewport], colorTexture: leftTex, colorStoreAction: .store, depthTexture: leftDepth, rasterizationRateMap: nil, renderTargetArrayLength: 0, accessTimeout: 1.0, sortTimeout: 1.0, sortReferenceViewports: [leftViewport, rightViewport], updateSortPose: updateSortPose, lighting: lightingParameters, to: commandBuffer)
+                _ = try splatRenderer.render(viewports: [rightViewport], colorTexture: rightTex, colorStoreAction: .store, depthTexture: rightDepth, rasterizationRateMap: nil, renderTargetArrayLength: 0, accessTimeout: 1.0, sortTimeout: 1.0, sortReferenceViewports: [leftViewport, rightViewport], updateSortPose: updateSortPose, lighting: lightingParameters, to: commandBuffer)
                 let intlState = try interlacedPipelineState()
                 if let enc = commandBuffer.makeComputeCommandEncoder() {
                     enc.setComputePipelineState(intlState)
@@ -1912,20 +1932,9 @@ public class MetalSceneRenderer: NSObject, MTKViewDelegate {
                 }
 
             case .grayAnaglyph, .colorAnaglyph, .duboisAnaglyph:
-                let leftViewport = SplatRenderer.ViewportDescriptor(
-                    viewport: MTLViewport(originX: 0, originY: 0, width: size.width, height: size.height, znear: 0, zfar: 1),
-                    projectionMatrix: pairFull.leftProj,
-                    viewMatrix: pairFull.leftView,
-                    screenSize: SIMD2(x: width, y: height)
-                )
-                let rightViewport = SplatRenderer.ViewportDescriptor(
-                    viewport: MTLViewport(originX: 0, originY: 0, width: size.width, height: size.height, znear: 0, zfar: 1),
-                    projectionMatrix: pairFull.rightProj,
-                    viewMatrix: pairFull.rightView,
-                    screenSize: SIMD2(x: width, y: height)
-                )
-                _ = try splatRenderer.render(viewports: [leftViewport], colorTexture: leftTex, colorStoreAction: .store, depthTexture: leftDepth, rasterizationRateMap: nil, renderTargetArrayLength: 0, sortReferenceViewports: [leftViewport, rightViewport], lighting: lightingParameters, to: commandBuffer)
-                _ = try splatRenderer.render(viewports: [rightViewport], colorTexture: rightTex, colorStoreAction: .store, depthTexture: rightDepth, rasterizationRateMap: nil, renderTargetArrayLength: 0, sortReferenceViewports: [leftViewport, rightViewport], lighting: lightingParameters, to: commandBuffer)
+                let (leftViewport, rightViewport) = makeFullEyeViewports(for: size)
+                _ = try splatRenderer.render(viewports: [leftViewport], colorTexture: leftTex, colorStoreAction: .store, depthTexture: leftDepth, rasterizationRateMap: nil, renderTargetArrayLength: 0, accessTimeout: 1.0, sortTimeout: 1.0, sortReferenceViewports: [leftViewport, rightViewport], updateSortPose: updateSortPose, lighting: lightingParameters, to: commandBuffer)
+                _ = try splatRenderer.render(viewports: [rightViewport], colorTexture: rightTex, colorStoreAction: .store, depthTexture: rightDepth, rasterizationRateMap: nil, renderTargetArrayLength: 0, accessTimeout: 1.0, sortTimeout: 1.0, sortReferenceViewports: [leftViewport, rightViewport], updateSortPose: updateSortPose, lighting: lightingParameters, to: commandBuffer)
                 let anaState = try anaglyphPipelineState()
                 if let enc = commandBuffer.makeComputeCommandEncoder() {
                     enc.setComputePipelineState(anaState)

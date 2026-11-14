@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SplatStereo Help - Official Manual (v2.1.1)</title>
+    <title>SplatStereo Help - Official Manual (v2.1.3)</title>
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <style>
@@ -1137,18 +1137,30 @@ footer {
 
         <main class="docs-content">
             <div class="lang-section" id="docs-en">
-                <div class="lang-switch-info">English Manual (v2.1.1)</div>
+                <div class="lang-switch-info">English Manual [In Development] (v2.1.3)</div>
                 
                 <!-- 1. Introduction -->
                 <section id="intro-en">
                     <h2>1. Introduction</h2>
                     <p>Welcome to SplatStereo. This application leverages Apple's cutting-edge "SHARP" model, the next-generation surface-aligned "InfiniSplat" architecture, and Apple Silicon Native Metal rendering to let you generate, edit, and export high-definition 3D Gaussian Splatting (3DGS) scenes from a single static image.</p>
+                    <div class="highlight-box" style="border-left: 4px solid #f59e0b; background: rgba(245, 158, 11, 0.08);">
+                        <strong>[Development Status &amp; User Participation Notice]</strong><br>
+                        <strong>SplatStereo</strong> is currently under <strong>active development</strong>. By downloading and using this application, you agree to participate in <strong>improving the app's specifications and debugging</strong> through real-world use. Please be aware that unexpected bugs, instability, and specification changes may occur as development progresses.
+                    </div>
                     <div class="highlight-box">
                         <strong>■ SHARP & Next-Gen 3DGS Technology</strong>
                         <p>Supports both Apple's ultra-fast CoreML model "SHARP" and the state-of-the-art crack-free model "InfiniSplat v1". AI models are not bundled with the application; it utilizes a "Bring Your Own Model" (BYOM) workflow where users download weights on demand. Switch seamlessly between "Fast Standard (SHARP)" and "High-Fidelity (InfiniSplat)" depending on your subject matter.</p>
                     </div>
                     <div class="highlight-box" style="margin-top: 15px; border-left: 4px solid #9b59b6;">
-                        <strong>■ v2.1.1 Update Highlights [Latest] - Dual 3DGS Generation Engine (SHARP vs InfiniSplat)</strong>
+                        <strong>■ v2.1.3 Update Highlights [Latest] - Flicker-Free Metal Video Export, 12x Faster Radix Sort &amp; 5-Tab Studio Core</strong>
+                        <p>・<strong>Flicker-Free Metal Video Export Synchronization</strong>: Added a dedicated export guard (<code>isExportingVideo</code>) and strict generation-tracked depth sort waiting (<code>prepareExportSort</code> / <code>poseGeneration</code>) so each frame renders only after its exact pose sort finishes, completely preventing preview redraw interference and temporal flickering.<br>
+                        ・<strong>Close-Up Depth Stability &amp; HDR Output Clamping</strong>: Enabled forward projection depth sorting (<code>sortByDistance = false</code>) for rock-solid splat ordering during extreme close-ups, and clamped vertex shader sRGB color outputs to <code>[0.0, 1.0]</code> to eliminate high-intensity blend flashes.<br>
+                        ・<strong>12x Faster O(N) 3-Pass LSD Radix Sort</strong>: Replaced O(N log N) sorting with an 11+11+10-bit 3-pass LSD Radix Sort, accelerating 1.18M-splat sorting from ~181 ms to ~15 ms.<br>
+                        ・<strong>5-Tab Studio Inspector (⌘1–⌘5) &amp; Apply to All Keyframes</strong>: Unified the right inspector into five scoped tabs (General, Framing, Motion, Stereo, Export) with single-click "Apply All KF" synchronization across framing, stereo depth, and color grading.<br>
+                        ・<strong>StereoStudioCore Foundation &amp; Cross-App Workflow</strong>: Integrated the shared <code>StereoStudioCore</code> Swift package with cross-app preset copy/paste (<code>⌘⌥C</code> / <code>⌘⌥V</code>), automatic left-eye RGB extraction from RGB+D PNGs (<code>*_rgbd.png</code>), and enhanced in-app updater prompts.</p>
+                    </div>
+                    <div class="highlight-box" style="margin-top: 15px;">
+                        <strong>■ v2.1.1 Update Highlights - Dual 3DGS Generation Engine (SHARP vs InfiniSplat)</strong>
                         <p>・<strong>Next-Gen "InfiniSplat (High-Fidelity / Surface-Aligned)" Integrated</strong>: In addition to the fast standard SHARP model, SplatStereo now natively integrates "InfiniSplat v1" by ZJU3DV (SIGGRAPH Asia 2026), selectable with one click from the 3DGS generation sheet.<br>
                         ・<strong>[Crucial Guide] Video & Motion (SHARP) vs Still Stereo Photo (InfiniSplat)</strong>:<br>
                         &nbsp;&nbsp;🎬 <strong>For Video, Swing Animation & Landscapes: Choose 【⚡️ SHARP (Standard)】</strong><br>
@@ -1253,7 +1265,7 @@ footer {
                 <!-- 4. Display Settings -->
                 <section id="view-en">
                     <h2>4. Display Settings (Viewer)</h2>
-                    <p>Adjust the camera visually on the canvas or fine-tune aspect ratios and stereo modes inside the "Global Display" section in the sidebar.</p>
+                    <p>Adjust the camera visually on the canvas or fine-tune aspect ratios, backgrounds, and stereo modes inside the "General" (<kbd>⌘1</kbd>) and "Stereo" (<kbd>⌘4</kbd>) tabs of the 5-tab Studio inspector.</p>
                     
                     <h4>4.1 Navigation & Controls</h4>
                     <ul class="feature-list">
@@ -1280,7 +1292,7 @@ footer {
                     </ul>
 
                     <h4>4.4 Spatial Parameters</h4>
-                    <p>Adjust spatial coordinates and viewing geometries inside the "Keyframe Settings" section in the inspector (when a keyframe is selected). Each slider and text input is equipped with a <strong>Parameter Reset Button</strong> (counter-clockwise arrow icon) to instantly restore that single parameter to its default value.</p>
+                    <p>Adjust spatial coordinates and viewing geometries inside the "Framing" (<kbd>⌘2</kbd>) and "Stereo" (<kbd>⌘4</kbd>) tabs in the inspector (when a keyframe is selected). Each slider and text input is equipped with a <strong>Parameter Reset Button</strong> (counter-clockwise arrow icon) to instantly restore that single parameter to its default value.</p>
                     <ul class="feature-list">
                         <li><strong>Stereo Window:</strong> Adjusts the screen depth where the 3D scene sits in relation to your display. In v1.5.4, the adjustment range has been expanded to <strong>[-300, +300]</strong> for more dramatic pop-out and push-back effects.</li>
                         <li><strong>Auto Stereo Window Adjustment:</strong> Formulates the optimum stereo window position automatically using SplatMesh bounding boxes (AABB) to detect the exact nearest depth of primary subject elements, feeding parameters into an anchor-scaling ratio formula calculated instantly against active FOV and zoom rates. Resolves double-image ghosting dynamically under any camera path, base settings, or zooming actions.</li>
@@ -1343,13 +1355,13 @@ footer {
                     </ul>
 
                     <h4>5.4 Multi-Selection Protection & Lavender Glow</h4>
-                    <p>When selecting multiple keyframes, the "Keyframe Settings" section in the inspector automatically locks (greys out with a clear warning) to prevent bulk parameter overrides. Selected keyframes feature an ultra-bright neon Lavender (bright purple) border (3.5 thickness) surrounded by a 10px radial glow, making selection clear against dark themes.</p>
+                    <p>When selecting multiple keyframes, keyframe-scoped parameters in the inspector automatically lock (grey out with a clear warning banner) to prevent bulk parameter overrides. Selected keyframes feature an ultra-bright neon Lavender (bright purple) border (3.5 thickness) surrounded by a 10px radial glow, making selection clear against dark themes.</p>
 
                     <h4>5.5 Shader Uniform & Keyframe Lighting Sync with Dynamic Interpolation</h4>
                     <p>Adding, updating, or duplicating keyframes successfully packages all custom shader parameters (Azimuth, Elevation, Light/Ambient Intensity, Shadow Contrast). In addition to UI state restoration, <strong>custom lighting parameters (light direction, intensity, and ambient brightness) smoothly interpolate over time during animation playback</strong>, enabling highly dynamic shadows and cinematic shading transitions.</p>
 
-                    <h4>5.6 Clickable Accordion Headers</h4>
-                    <p>Sidebar headers ("Global Display", "Keyframe", "Video Export", "Image Export") can be collapsed or expanded by clicking the arrow (<code>&gt;</code>) or the colored title label container itself, making tab navigation fluid.</p>
+                    <h4>5.6 5-Tab Studio Inspector (⌘1–⌘5) & Cross-Series Workflow</h4>
+                    <p>The right-side inspector is unified across PanorStereo, DepthStereo, and SplatStereo into five tabs ("General", "Framing", "Motion", "Stereo", "Export": <kbd>⌘1</kbd>–<kbd>⌘5</kbd>) with a scope banner and batch "Apply to All KF" actions. You can also copy/paste studio settings across all three apps (<kbd>⌘⌥C</kbd> / <kbd>⌘⌥V</kbd>) and drop RGB+D PNGs (<code>*_rgbd.png</code>) to automatically extract the left RGB view for 3DGS generation.</p>
                 </section>
 
                 <!-- 6. Video & Image Export -->
@@ -1442,8 +1454,8 @@ footer {
                         <tr><th colspan="2" style="background: rgba(255,255,255,0.05); color: var(--accent-green-glow);">Export & Navigation</th></tr>
                         <tr><td>Export Video / Selected Only</td><td><kbd>⌘ E</kbd> / <kbd>⇧ ⌘ E</kbd></td></tr>
                         <tr><td>Export Image (Snapshot)</td><td><kbd>⇧ ⌥ ⌘ S</kbd></td></tr>
-                        <tr><td>Jump Sections (View/Stereo & Camera/Motion/Export)</td><td><kbd>⌘ 1</kbd> / <kbd>⌘ 2</kbd> / <kbd>⌘ 3</kbd> / <kbd>⌘ 4</kbd></td></tr>
-                        <tr><td>Collapse All Sections</td><td><kbd>⌥ ⌘ 0</kbd></td></tr>
+                        <tr><td>Switch Inspector Tabs (General/Framing/Motion/Stereo/Export)</td><td><kbd>⌘ 1</kbd> – <kbd>⌘ 5</kbd></td></tr>
+                        <tr><td>Copy / Paste Studio Settings (Cross-Series)</td><td><kbd>⌥ ⌘ C</kbd> / <kbd>⌥ ⌘ V</kbd></td></tr>
                         <tr><td>Toggle Full Screen</td><td><kbd>F</kbd> (or <kbd>⌃ ⌘ F</kbd>)</td></tr>
                         <tr><td>Preferences (Settings)</td><td><kbd>⌘ ,</kbd></td></tr>
                     </table>

@@ -1,16 +1,28 @@
 # SplatStereo 🌌
 
-[![Version](https://img.shields.io/badge/version-2.1.1-brightgreen.svg)](https://github.com/haeckel/MotionSplat)
+[![Version](https://img.shields.io/badge/version-2.1.3-brightgreen.svg)](https://github.com/haeckel/MotionSplat)
+[![Status](https://img.shields.io/badge/status-Active%20Development-orange.svg)](#development-status)
 [![Platform](https://img.shields.io/badge/platform-macOS%2014.0+-lightgrey.svg)](https://apple.co/macos)
 [![Technology](https://img.shields.io/badge/tech-3DGS%20%7C%20Metal%20%7C%20CoreML%20%7C%20SwiftUI-blue.svg)](https://github.com/haeckel/MotionSplat)
 
 **MotionSplat (SplatStereo)** is a professional macOS application for generating, visualizing, and animating **3D Gaussian Splatting (3DGS)** environments from a single static image. 
+
+> [!WARNING]
+> **Development Status & User Participation / 現在開発中のお知らせ**
+> **SplatStereo** is currently under **active development** (現在開発中). Users who download and use this application are participating in **improving the app's specifications and debugging** (アプリの仕様向上およびデバッグ作業へのご協力). Unexpected bugs, instability, and specification changes may occur as development progresses.
 
 By leveraging Apple's cutting-edge **SHARP** technology, the state-of-the-art **InfiniSplat** surface-aligned architecture, and a completely native **Apple Silicon Metal** graphics engine, it allows creators to reconstruct photorealistic 3D spaces and export cinematic video sequences with advanced stereo (3D) support.
 
 ---
 
 ## 🚀 Key Features
+
+### ⚡ Flicker-Free Metal Video Export, 12x Faster Radix Sort & 5-Tab Studio Core (v2.1.3)
+- **Flicker-Free Export Synchronization**: Enforces dedicated video export isolation (`isExportingVideo`) and generation-tracked depth sort synchronization (`prepareExportSort` / `poseGeneration`), ensuring every exported frame renders strictly from its fully sorted pose buffer with zero preview interference.
+- **Close-Up Sort Stability & HDR Output Clamping**: Switched depth sorting to camera-forward projection (`sortByDistance = false`) to eliminate back-to-front flipping in close-up shots, and clamped vertex shader sRGB color outputs to `[0.0, 1.0]` to prevent additive HDR blend flashes.
+- **12x Faster O(N) 3-Pass LSD Radix Sort**: Replaced $O(N \log N)$ sorting with an 11+11+10-bit 3-pass LSD Radix Sort in `SplatSorter`, accelerating 1.18M-splat sorting from ~181 ms down to ~15 ms.
+- **Unified 5-Tab Studio Inspector (`⌘1`–`⌘5`) & Batch Apply**: Organized controls into five scoped tabs (*General*, *Framing*, *Motion*, *Stereo*, *Export*) matching DepthStereo and PanorStereo, complete with scope banners and single-click **Apply All KF** actions.
+- **Shared `StereoStudioCore` & Cross-App Workflow**: Integrated the common Swift package for unified exporters, ergonomics, and updater UX, adding cross-app studio preset copy/paste (`⌘⌥C` / `⌘⌥V`) and automatic left-eye color extraction when importing RGB+D PNGs (`*_rgbd.png`).
 
 ### 💎 Dual 3DGS Generation Engine: SHARP vs InfiniSplat (v2.1.1)
 - **Native Dual Engine Integration**: One-click switching between **⚡️ SHARP (Standard / Fast)** and **💎 InfiniSplat (High-Fidelity / Surface-Aligned)** directly within the 3DGS generation interface.

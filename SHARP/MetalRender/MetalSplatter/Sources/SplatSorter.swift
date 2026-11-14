@@ -105,6 +105,8 @@ class SplatSorter: @unchecked Sendable {
         var pendingInvalidation: Bool = false  // If true, in-progress sort result should be marked invalid
         var cameraPose = CameraPose(position: .zero, forward: SIMD3(0, 0, -1))
         var hasCameraPose: Bool = false  // False until the first pose arrives, which always triggers a sort
+        var poseGeneration: UInt64 = 0
+        var lastCompletedPoseGeneration: UInt64 = 0
         var needsSort: Bool = false
         var chunks: [ChunkReference] = []
         var chunkGeneration: UInt64 = 0  // Incremented on chunk changes; prevents stale sorts from overwriting patched buffers
@@ -112,7 +114,7 @@ class SplatSorter: @unchecked Sendable {
         var sortLoopRunning: Bool = false
         var isCancelled: Bool = false
         var hasCompletedFirstSort: Bool = false
-        var pendingSortCompletionHandlers: [@Sendable () -> Void] = []
+        var pendingSortCompletionHandlers: [(requiredGeneration: UInt64, handler: @Sendable () -> Void)] = []
     }
 
     struct CameraPose: Equatable {
@@ -132,14 +134,18 @@ class SplatSorter: @unchecked Sendable {
     /// Called from a background thread.
     var onSortComplete: (@Sendable (TimeInterval) -> Void)?
 
-    // Temporary storage for sorting (reused across iterations, only accessed from sort task)
-    private var sortTempStorage: [SplatReferenceAndDepth] = []
+    // Temporary storage for radix sorting (reused across iterations, only accessed from sort task)
+    private var sortScratchA: [SplatSortEntry] = []
+    private var sortScratchB: [SplatSortEntry] = []
+    private var radixHist0 = [Int](repeating: 0, count: 2048)
+    private var radixHist1 = [Int](repeating: 0, count: 2048)
+    private var radixHist2 = [Int](repeating: 0, count: 1024)
     private var sortTask: Task<Void, Never>? = nil
 
-    private struct SplatReferenceAndDepth {
+    private struct SplatSortEntry {
+        var key: UInt32
         var chunkIndex: UInt16
         var splatIndex: UInt32
-        var depth: Float
     }
 
     // MARK: - Initialization & Cleanup
@@ -168,7 +174,8 @@ class SplatSorter: @unchecked Sendable {
         }
         sortTask?.cancel()
         sortTask = nil
-        sortTempStorage.removeAll(keepingCapacity: false)
+        sortScratchA.removeAll(keepingCapacity: false)
+        sortScratchB.removeAll(keepingCapacity: false)
     }
 
     deinit {
@@ -359,6 +366,7 @@ class SplatSorter: @unchecked Sendable {
             }
             state.hasCameraPose = true
             state.cameraPose = CameraPose(position: position, forward: forward)
+            state.poseGeneration &+= 1
             state.needsSort = true
             return true
         }
@@ -454,11 +462,20 @@ class SplatSorter: @unchecked Sendable {
     /// Handlers are called outside the state lock on the sort background thread.
     func addSortCompletionHandler(_ handler: @escaping @Sendable () -> Void) {
         let shouldCallImmediately: Bool = state.withLock { state in
-            if state.hasCompletedFirstSort && !state.needsSort && state.sortingBufferIndex == nil && state.mostRecentValidBufferIndex != nil {
+            let requiredGeneration = state.poseGeneration
+            if state.hasCompletedFirstSort &&
+                !state.needsSort &&
+                state.sortingBufferIndex == nil &&
+                state.mostRecentValidBufferIndex != nil &&
+                state.lastCompletedPoseGeneration >= requiredGeneration {
                 return true
             }
-            state.pendingSortCompletionHandlers.append(handler)
-            state.needsSort = true
+            state.pendingSortCompletionHandlers.append((requiredGeneration: requiredGeneration, handler: handler))
+            if !state.hasCompletedFirstSort ||
+                state.mostRecentValidBufferIndex == nil ||
+                (state.sortingBufferIndex == nil && state.lastCompletedPoseGeneration < requiredGeneration) {
+                state.needsSort = true
+            }
             return false
         }
         if shouldCallImmediately {
@@ -570,7 +587,7 @@ class SplatSorter: @unchecked Sendable {
             if isCancelled { return }
 
             // Check if we need to sort
-            let sortParams = state.withLock { state -> (chunks: [ChunkReference], pose: CameraPose, bufferIndex: Int, chunkGeneration: UInt64)? in
+            let sortParams = state.withLock { state -> (chunks: [ChunkReference], pose: CameraPose, bufferIndex: Int, chunkGeneration: UInt64, poseGeneration: UInt64)? in
                 // Don't sort during exclusive access or if cancelled
                 guard !state.hasExclusiveAccess, !state.isCancelled else { return nil }
 
@@ -600,7 +617,7 @@ class SplatSorter: @unchecked Sendable {
                 state.isReadingChunks = true
                 state.needsSort = false
 
-                return (state.chunks, pose, bufferIndex, state.chunkGeneration)
+                return (state.chunks, pose, bufferIndex, state.chunkGeneration, state.poseGeneration)
             }
 
             guard let params = sortParams else {
@@ -622,8 +639,53 @@ class SplatSorter: @unchecked Sendable {
                 chunks: params.chunks,
                 cameraPose: params.pose,
                 targetBufferIndex: params.bufferIndex,
-                chunkGeneration: params.chunkGeneration
+                chunkGeneration: params.chunkGeneration,
+                poseGeneration: params.poseGeneration
             )
+        }
+    }
+
+    @inline(__always)
+    private static func descendingDepthKey(_ depth: Float) -> UInt32 {
+        let bits = depth.bitPattern
+        let asc = (bits & 0x8000_0000) != 0 ? ~bits : (bits ^ 0x8000_0000)
+        return ~asc
+    }
+
+    @inline(__always)
+    private static func buildOffsets(_ hist: UnsafeMutableBufferPointer<Int>, totalCount: Int) -> Bool {
+        guard let base = hist.baseAddress else { return true }
+        var sum = 0
+        var singleBucket = false
+        for i in 0..<hist.count {
+            let count = base[i]
+            if count == totalCount {
+                singleBucket = true
+            }
+            base[i] = sum
+            sum += count
+        }
+        return singleBucket
+    }
+
+    @inline(__always)
+    private static func radixPass(
+        count: Int,
+        src: UnsafeMutableBufferPointer<SplatSortEntry>,
+        dst: UnsafeMutableBufferPointer<SplatSortEntry>,
+        offsets: UnsafeMutableBufferPointer<Int>,
+        shift: UInt32,
+        mask: UInt32
+    ) {
+        guard let srcBase = src.baseAddress,
+              let dstBase = dst.baseAddress,
+              let offBase = offsets.baseAddress else { return }
+        for i in 0..<count {
+            let entry = srcBase[i]
+            let bucket = Int((entry.key >> shift) & mask)
+            let pos = offBase[bucket]
+            offBase[bucket] = pos + 1
+            dstBase[pos] = entry
         }
     }
 
@@ -631,7 +693,8 @@ class SplatSorter: @unchecked Sendable {
         chunks: [ChunkReference],
         cameraPose: CameraPose,
         targetBufferIndex: Int,
-        chunkGeneration: UInt64
+        chunkGeneration: UInt64,
+        poseGeneration: UInt64
     ) async {
         let startTime = Date()
         onSortStart?()
@@ -640,32 +703,66 @@ class SplatSorter: @unchecked Sendable {
         let totalSplatCount = chunks.reduce(0) { $0 + $1.buffer.count }
         let targetBuffer = state.withLock { $0.indexBuffers[targetBufferIndex].buffer }
 
-        // Phase 1: Read splat positions from all chunks and compute depths
-        // Ensure temp storage is sized correctly
-        if sortTempStorage.count != totalSplatCount {
-            sortTempStorage = Array(repeating: SplatReferenceAndDepth(chunkIndex: 0, splatIndex: 0, depth: 0), count: totalSplatCount)
+        // Phase 1: Read splat positions from all chunks, compute descending depth keys & 3-pass histograms
+        let dummyEntry = SplatSortEntry(key: 0, chunkIndex: 0, splatIndex: 0)
+        if sortScratchA.count != totalSplatCount {
+            sortScratchA = Array(repeating: dummyEntry, count: totalSplatCount)
+        }
+        if sortScratchB.count != totalSplatCount {
+            sortScratchB = Array(repeating: dummyEntry, count: totalSplatCount)
         }
 
-        // Compute depth for each splat across all chunks
-        var tempIndex = 0
-        if SplatRenderer.Constants.sortByDistance {
-            for chunk in chunks {
-                for i in 0..<chunk.buffer.count {
-                    let position = chunk.buffer.values[i].position.simd
-                    sortTempStorage[tempIndex].chunkIndex = chunk.chunkIndex
-                    sortTempStorage[tempIndex].splatIndex = UInt32(i)
-                    sortTempStorage[tempIndex].depth = (position - cameraPose.position).lengthSquared
-                    tempIndex += 1
-                }
-            }
-        } else {
-            for chunk in chunks {
-                for i in 0..<chunk.buffer.count {
-                    let position = chunk.buffer.values[i].position.simd
-                    sortTempStorage[tempIndex].chunkIndex = chunk.chunkIndex
-                    sortTempStorage[tempIndex].splatIndex = UInt32(i)
-                    sortTempStorage[tempIndex].depth = dot(position, cameraPose.forward)
-                    tempIndex += 1
+        for i in 0..<radixHist0.count { radixHist0[i] = 0 }
+        for i in 0..<radixHist1.count { radixHist1[i] = 0 }
+        for i in 0..<radixHist2.count { radixHist2[i] = 0 }
+
+        var resultInA = true
+
+        if totalSplatCount > 0 {
+            let camPos = cameraPose.position
+            let camFwd = cameraPose.forward
+            let sortByDistance = SplatRenderer.Constants.sortByDistance
+
+            sortScratchA.withUnsafeMutableBufferPointer { bufA in
+                radixHist0.withUnsafeMutableBufferPointer { h0 in
+                    radixHist1.withUnsafeMutableBufferPointer { h1 in
+                        radixHist2.withUnsafeMutableBufferPointer { h2 in
+                            guard let aBase = bufA.baseAddress,
+                                  let h0Base = h0.baseAddress,
+                                  let h1Base = h1.baseAddress,
+                                  let h2Base = h2.baseAddress else { return }
+
+                            var tempIndex = 0
+                            for chunk in chunks {
+                                let count = chunk.buffer.count
+                                let cIdx = chunk.chunkIndex
+                                let values = chunk.buffer.values
+                                if sortByDistance {
+                                    for i in 0..<count {
+                                        let diff = values[i].position.simd - camPos
+                                        let depth = diff.x * diff.x + diff.y * diff.y + diff.z * diff.z
+                                        let key = Self.descendingDepthKey(depth)
+                                        aBase[tempIndex] = SplatSortEntry(key: key, chunkIndex: cIdx, splatIndex: UInt32(i))
+                                        h0Base[Int(key & 0x7FF)] += 1
+                                        h1Base[Int((key >> 11) & 0x7FF)] += 1
+                                        h2Base[Int(key >> 22)] += 1
+                                        tempIndex += 1
+                                    }
+                                } else {
+                                    for i in 0..<count {
+                                        let pos = values[i].position.simd
+                                        let depth = pos.x * camFwd.x + pos.y * camFwd.y + pos.z * camFwd.z
+                                        let key = Self.descendingDepthKey(depth)
+                                        aBase[tempIndex] = SplatSortEntry(key: key, chunkIndex: cIdx, splatIndex: UInt32(i))
+                                        h0Base[Int(key & 0x7FF)] += 1
+                                        h1Base[Int((key >> 11) & 0x7FF)] += 1
+                                        h2Base[Int(key >> 22)] += 1
+                                        tempIndex += 1
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -675,19 +772,59 @@ class SplatSorter: @unchecked Sendable {
             state.isReadingChunks = false
         }
 
-        // Phase 2: Sort by depth (back to front, so larger depth first)
-        sortTempStorage.sort { $0.depth > $1.depth }
+        // Phase 2: 3-pass LSD Radix Sort (11 + 11 + 10 bits, descending back-to-front)
+        if totalSplatCount > 1 {
+            sortScratchA.withUnsafeMutableBufferPointer { bufA in
+                sortScratchB.withUnsafeMutableBufferPointer { bufB in
+                    radixHist0.withUnsafeMutableBufferPointer { h0 in
+                        radixHist1.withUnsafeMutableBufferPointer { h1 in
+                            radixHist2.withUnsafeMutableBufferPointer { h2 in
+                                let skip0 = Self.buildOffsets(h0, totalCount: totalSplatCount)
+                                let skip1 = Self.buildOffsets(h1, totalCount: totalSplatCount)
+                                let skip2 = Self.buildOffsets(h2, totalCount: totalSplatCount)
+
+                                if !skip0 {
+                                    Self.radixPass(count: totalSplatCount, src: bufA, dst: bufB, offsets: h0, shift: 0, mask: 0x7FF)
+                                    resultInA = false
+                                }
+                                if !skip1 {
+                                    if resultInA {
+                                        Self.radixPass(count: totalSplatCount, src: bufA, dst: bufB, offsets: h1, shift: 11, mask: 0x7FF)
+                                    } else {
+                                        Self.radixPass(count: totalSplatCount, src: bufB, dst: bufA, offsets: h1, shift: 11, mask: 0x7FF)
+                                    }
+                                    resultInA.toggle()
+                                }
+                                if !skip2 {
+                                    if resultInA {
+                                        Self.radixPass(count: totalSplatCount, src: bufA, dst: bufB, offsets: h2, shift: 22, mask: 0x3FF)
+                                    } else {
+                                        Self.radixPass(count: totalSplatCount, src: bufB, dst: bufA, offsets: h2, shift: 22, mask: 0x3FF)
+                                    }
+                                    resultInA.toggle()
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
 
         // Phase 3: Write sorted indices to buffer
         do {
             try targetBuffer.ensureCapacity(totalSplatCount)
             targetBuffer.count = totalSplatCount
-            for i in 0..<totalSplatCount {
-                let ref = sortTempStorage[i]
-                targetBuffer.values[i] = ChunkedSplatIndex(
-                    chunkIndex: ref.chunkIndex,
-                    splatIndex: ref.splatIndex
-                )
+            let targetValues = targetBuffer.values
+            let finalScratch = resultInA ? sortScratchA : sortScratchB
+            finalScratch.withUnsafeBufferPointer { buf in
+                guard let base = buf.baseAddress else { return }
+                for i in 0..<totalSplatCount {
+                    let ref = base[i]
+                    targetValues[i] = ChunkedSplatIndex(
+                        chunkIndex: ref.chunkIndex,
+                        splatIndex: ref.splatIndex
+                    )
+                }
             }
         } catch {
             // Buffer allocation failed, abort this sort
@@ -710,11 +847,20 @@ class SplatSorter: @unchecked Sendable {
             state.indexBuffers[targetBufferIndex].isValid = true
             state.mostRecentValidBufferIndex = targetBufferIndex
             state.hasCompletedFirstSort = true
+            state.lastCompletedPoseGeneration = max(state.lastCompletedPoseGeneration, poseGeneration)
 
-            // Drain pending sort completion handlers on successful sort
-            let handlers = state.pendingSortCompletionHandlers
-            state.pendingSortCompletionHandlers.removeAll()
-            return (false, handlers)
+            // Drain completion handlers satisfied by this completed pose generation
+            var readyHandlers: [@Sendable () -> Void] = []
+            var remainingHandlers: [(requiredGeneration: UInt64, handler: @Sendable () -> Void)] = []
+            for entry in state.pendingSortCompletionHandlers {
+                if entry.requiredGeneration <= state.lastCompletedPoseGeneration {
+                    readyHandlers.append(entry.handler)
+                } else {
+                    remainingHandlers.append(entry)
+                }
+            }
+            state.pendingSortCompletionHandlers = remainingHandlers
+            return (false, readyHandlers)
         }
 
         // Notify completion (even if invalidated, the sort work was done)

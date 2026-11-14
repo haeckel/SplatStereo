@@ -1,3 +1,37 @@
+【現在開発中のお知らせ / Active Development Notice】
+SplatStereo は現在も継続的に開発中のアプリケーションです。ダウンロードしてご利用いただくユーザーの皆様には、実際の運用を通じたアプリの仕様向上・機能改善およびデバッグ作業にお付き合いいただく形となります。予期せぬ不具合や仕様変更が生じる可能性がありますので、あらかじめご了承のうえご利用ください。
+(SplatStereo is currently under active development. Users who download and use this app are participating in improving its specifications and debugging. Please expect potential bugs and specification changes.)
+
+==================================================
+
+SplatStereo v2.1.3 リリースノート / Release Notes (2026.11.14)
+
+【v2.1.3 新機能・改善点】
+- Metal 動画書き出しのちらつき・フレーム前後飛びを完全解消：
+  動画書き出し中の専用ロック（isExportingVideo）と厳密な世代管理（poseGeneration）付きソート完了待機（prepareExportSort）を導入し、プレビュー描画や SwiftUI 更新との競合を遮断。毎フレーム正確な深度ソート完了後にのみオフラインレンダリングを実行することで、極めて滑らかで破綻のない動画書き出しを実現しました。
+- 近接撮影時のスプラット前後飛び抑制 ＆ HDR 色出力クランプ：
+  Metal レンダラーでカメラ前方投影距離によるソート（sortByDistance = false）を採用し、被写体へ極端に接近するクローズアップ時でもスプラットの描画順が破綻しないよう安定化。さらに頂点シェーダーで sRGB カラー出力を [0.0, 1.0] に厳密クランプし、高輝度加算ブレンドによる色飛び・瞬間ちらつきを抑止しました。
+- 3-Pass LSD Radix Sort 実装による深度ソートの超高速化（約12倍）：
+  SplatSorter に 11+11+10 bit 構成の O(N) 3-Pass LSD Radix Sort を新規実装。従来の O(N log N) ソートに比べ、118万スプラット規模でソート時間を約 181ms から約 15ms へ劇的に短縮し、動画書き出しおよびプレビュー追従性を大幅に向上しました。
+- 5タブ構成 Studio インスペクター（⌘1〜⌘5）＆「全KF適用」一括同期：
+  兄弟アプリ（DepthStereo / PanorStereo）と操作体系を完全統一した「基本設定・構図・動画演出・立体視・出力」の5タブインスペクターとスコープバナー（全体共通 / キーフレーム対象）を導入。単一キーフレーム編集時の「全KF適用」ボタンにより、構図・立体演出・色調を全キーフレームへワンクリック統一適用できます。
+- StereoStudioCore 共通基盤統合 ＆ 3アプリ連携ワークフロー：
+  共通 Swift パッケージ「StereoStudioCore」の統合により、エクスポーター・人間工学・アップデーター（完了後の「アプリを終了して更新」誘導等）を共通化。さらにシリーズ横断設定クリップボード（⌘⌥C / ⌘⌥V）および RGB+D PNG（*_rgbd.png）ドロップからの左眼カラー画像自動抽出に対応しました。
+
+[v2.1.3 New Features & Improvements]
+- Flicker-Free Metal Video Export Synchronization:
+  Added a dedicated export guard (isExportingVideo) and strict generation-tracked depth sort synchronization (prepareExportSort / poseGeneration) so each video frame renders strictly after sorting completes, completely eliminating preview redraw interference and temporal flickering.
+- Close-Up Depth Stability & HDR Color Output Clamping:
+  Adopted camera-forward projection depth sorting (sortByDistance = false) to prevent back-to-front splat order flipping in extreme close-up shots, and clamped vertex shader sRGB color outputs to [0.0, 1.0] to prevent additive HDR blend flashes.
+- 12x Faster O(N) 3-Pass LSD Radix Sort:
+  Upgraded SplatSorter with an 11+11+10-bit 3-pass LSD Radix Sort, reducing sort time on ~1.18M splats from ~181 ms down to ~15 ms for dramatically faster video export and smoother interaction.
+- Unified 5-Tab Studio Inspector (⌘1–⌘5) & Apply to All Keyframes:
+  Adopted the unified five-tab inspector layout (General, Framing, Motion, Stereo, Export) with scope banners shared across SplatStereo, DepthStereo, and PanorStereo, plus single-click "Apply All KF" synchronization for framing, stereo depth, and color look.
+- Shared StereoStudioCore & Cross-App Workflow:
+  Integrated the shared StereoStudioCore Swift package for unified exporters, ergonomics, and enhanced updater prompts ("Quit App to Install"). Added cross-app studio preset copy/paste (⌘⌥C / ⌘⌥V) and automatic left-eye RGB extraction when importing RGB+D PNGs (*_rgbd.png).
+
+--------------------------------------------------
+
 SplatStereo v2.1.1 リリースノート / Release Notes (2026.11.04)
 
 【v2.1.1 新機能・改善点】

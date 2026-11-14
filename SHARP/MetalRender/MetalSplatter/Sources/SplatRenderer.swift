@@ -11,7 +11,7 @@ public final class SplatRenderer: @unchecked Sendable {
         // Sort by euclidian distance squared from camera position (true), or along the "forward" vector (false)
         // TODO: compare the behaviour and performance of sortByDistance
         // notes: sortByDistance introduces unstable artifacts when you get close to an object; whereas !sortByDistance introduces artifacts are you turn -- but they're a little subtler maybe?
-        static let sortByDistance = true
+        static let sortByDistance = false
         // Only store indices for 1024 splats; for the remainder, use instancing of these existing indices.
         // Setting to 1 uses only instancing (with a significant performance penalty); setting to a number higher than the splat count
         // uses only indexing (with a significant memory penalty for th elarge index array, and a small performance penalty

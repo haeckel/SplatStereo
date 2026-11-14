@@ -10,10 +10,11 @@ document.addEventListener('DOMContentLoaded', () => {
             'nav-download': 'ダウンロード',
             'btn-get-beta': '無料ダウンロード',
             'hero-title': '<span>次元を超え、</span><br><span>空間を再構築する。</span>',
-            'hero-version': 'v2.1.1 (2026.11.04)',
+            'hero-version': 'v2.1.3 (2026.11.14)',
+            'dev-status-badge': '現在開発中',
             'hero-subtitle': 'SplatStereo は、1枚 of 画像からシネマティックな 3D 空間を生成し、高度なカメラワークと立体視での体験を可能にする macOS 専用アプリケーションです。',
             'about-desc': 'このアプリは、Apple社の1枚の写真から立体的な3Dシーンを高速に生成するAI技術である「<a href="https://apple.github.io/ml-sharp/" target="_blank" class="tech-link">ml-sharp (SHARP)</a>」(Sharp Monocular View Synthesis in Less Than a Second) がリリースされたことを期に作成した実験的な個人開発のアプリケーション（非商用）であり、最先端の3D表現技術である 3D Gaussian Splatting を、ステレオスコピック（立体視）で体験・編集・書き出しすることに特化したツールです。',
-            'btn-try-free': '無料で試す',
+            'btn-try-free': '今すぐ無料ダウンロード',
             'story-badge': 'Development Story',
             'story-title': 'AIと二人三脚で挑んだ、<br>奇妙で愛おしい開発の裏側。',
             'story-description': '人生初のMacアプリ「SplatStereo」をAI任せの「バイブコーディング」で開発した結果、作者の身に何が起きたのか？ 度重なるアップデートとドタバタ劇の裏に隠された、AIとの対話と情熱が織りなす開発エピソードをお届けします。',
@@ -35,6 +36,11 @@ document.addEventListener('DOMContentLoaded', () => {
             'upd-header-subtitle': '安定性とパフォーマンスの向上のため、進化し続けます。',
             'upd-show-older': '過去の更新履歴を表示する (v1.x)',
             'upd-hide-older': '過去の更新履歴を閉じる',
+            'upd-213-1': 'Metal 動画書き出しのちらつき・フレーム前後飛びを完全解消：書き出し専用ロック（isExportingVideo）と厳密な世代管理（poseGeneration）付きソート待機（prepareExportSort）により、毎フレーム深度ソート完了後にのみレンダリングを実行。プレビュー描画や SwiftUI 更新との競合を遮断し、極めて滑らかで一貫した動画出力を実現しました。',
+            'upd-213-2': '近接撮影の前後飛び抑制 ＆ HDR色出力クランプ：Metal レンダラーでカメラ前方投影距離によるソート（sortByDistance = false）を採用し、被写体がカメラ近くに迫るカットでもスプラットの前後順序が破綻しないよう安定化。さらに頂点シェーダーで sRGB 出力を [0.0, 1.0] にクランプし、高輝度加算ブレンドによる色飛び・ちらつきを抑止しました。',
+            'upd-213-3': '3-Pass LSD Radix Sort 実装によるソート最大約12倍高速化：11+11+10 bit 構成の 3-Pass LSD Radix Sort（O(N)）を SplatSorter に新搭載し、従来の O(N log N) ソートに比べ約 118 万点シーンでソート時間を約 181ms から約 15ms へ劇的に高速化（動画書き出し・再生レスポンス大幅向上）。',
+            'upd-213-4': '5タブ構成 Studio インスペクター（⌘1〜⌘5）＆ 全KF一括適用：PanorStereo / DepthStereo と統一した「基本設定・構図・動画演出・立体視・出力」の5タブUIとスコープバナーを採用。単一選択キーフレーム編集時に「全KF適用」ボタンでカメラ構図（ズーム・ロール・モデル位置）・立体演出・色調を全キーフレームへワンクリック統一できます。',
+            'upd-213-5': 'StereoStudioCore 共通基盤統合 ＆ 3アプリ連携ワークフロー：共通 Swift パッケージ「StereoStudioCore」統合に伴い、シリーズ横断プリセットクリップボード（⌘⌥C / ⌘⌥V）、RGB+D PNG（*_rgbd.png）ドロップからの左眼カラー自動抽出、およびアップデート完了後「アプリを終了して更新」等のUX強化を実装しました。',
             'upd-211-1': '次世代モデル「InfiniSplat（高品位 / 表面整列）」の正式統合：従来の高速標準モデル「SHARP」に加え、ZJU3DV（SIGGRAPH Asia 2026）による最新の表面整列 3DGS 生成モデル「InfiniSplat v1」を正式搭載。GUIの「3DGS生成」画面からワンクリックで切り替えて生成可能になりました。',
             'upd-211-2': '【重要】動画向き（SHARP） vs 静止画ステレオ写真向き（InfiniSplat）の使い分けガイド明記：動画・スイングアニメーション・屋外風景には約1秒でメトリック空間を安定予測する【SHARP（標準）】、静止画ステレオ写真・室内ポートレート・印刷には表面積比例サンプリングと陰関数MLPで人物の輪郭ひび割れを防ぐ【InfiniSplat（高品位）】と、目的に応じた最適な選択指針をUIおよびドキュメントに明記。',
             'upd-211-3': 'モデルの安全な運用・ダウンロード挙動（完全手動）：InfiniSplat の重み（約 3.14 GB）は大容量のため、「手動（ボタンクリック）」時のみダウンロード。アプリが勝手にバックグラウンド通信を行うことは一切ありません。',
@@ -275,15 +281,16 @@ document.addEventListener('DOMContentLoaded', () => {
             'upd-104b-2': 'GPUメモリ最適化（HydraRenderingServiceの肥大化防止）',
             'upd-104b-3': 'アプリ終了時およびプロジェクト切替時のクリーンアップ処理の改善',
             'dl-title': '体験を、今すぐ。',
-            'dl-subtitle': 'SplatStereo v2.1.1 がリリースされました。',
+            'dl-subtitle': 'SplatStereo v2.1.3 がリリースされました。',
             'btn-download': 'SplatStereo をダウンロード',
             'dl-support': 'Supported on macOS 14.0+ (Apple Silicon Required)',
+            'dev-notice-box': '<strong>【開発中のソフトウェアに関するご注意】</strong><p>SplatStereo は現在も活発に開発・改良を続けているソフトウェアです。ダウンロードしてご利用いただくユーザーには、アプリの仕様向上およびデバッグ作業にお付き合いいただく形となります。不具合の発生や今後の仕様変更の可能性がありますので、あらかじめご了承のうえお試しください。</p>',
             'foot-doc': 'オンラインマニュアル',
             'foot-privacy': 'プライバシーポリシー',
             'foot-credits': '謝辞',
             'foot-instagram': 'Instagram',
-            'disclaimer-title': '免責事項 / ライセンスに関するご注意',
-            'disclaimer-content': '本アプリケーション（SplatStereo）は、個人の実験的開発プロジェクトであり、いかなる商業的活動も行っておらず、将来的な商用化も意図していません。3DGS生成機能に使用されるAI技術「SHARP」およびそのモデルファイルは、Apple ML Research License（非商用・研究・実験目的限定）に準拠しています。アプリ内にモデルのバイナリや重みデータ（Weights）は同梱されておらず、ユーザー自身で公式リポジトリ等からダウンロードしてご利用いただく「Bring Your Own Model (BYOM)」方式を採用しています。',
+            'disclaimer-title': '免責事項 / 開発状況・ライセンスに関するご注意',
+            'disclaimer-content': '本アプリケーション（SplatStereo）は、現在開発中の実験的な個人開発プロジェクト（非商用）であり、いかなる商業的活動も行っておらず、将来的な商用化も意図していません。ダウンロードしてご利用いただくユーザーには、アプリの仕様向上およびデバッグ作業にお付き合いいただく形となりますため、動作の不安定さや仕様変更の可能性をあらかじめご了承ください。3DGS生成機能に使用されるAI技術「SHARP」およびそのモデルファイルは、Apple ML Research License（非商用・研究・実験目的限定）に準拠しています。アプリ内にモデルのバイナリや重みデータ（Weights）は同梱されておらず、ユーザー自身で公式リポジトリ等からダウンロードしてご利用いただく「Bring Your Own Model (BYOM)」方式を採用しています。',
             'lang-toggle': 'English'
         },
         'en': {
@@ -295,10 +302,11 @@ document.addEventListener('DOMContentLoaded', () => {
             'nav-download': 'Download',
             'btn-get-beta': 'Free Download',
             'hero-title': '<span>Beyond Dimensions,</span><br><span>Reconstruct Space.</span>',
-            'hero-version': 'v2.1.1 (2026.11.04)',
+            'hero-version': 'v2.1.3 (2026.11.14)',
+            'dev-status-badge': 'In Development',
             'hero-subtitle': 'SplatStereo is a macOS-exclusive application that generates cinematic 3D spaces from a single image, enabling advanced camera work and stereoscopic experiences.',
             'about-desc': 'Developed following the release of Apple\'s "<a href="https://apple.github.io/ml-sharp/" target="_blank" class="tech-link">ml-sharp (SHARP)</a>" (Sharp Monocular View Synthesis in Less Than a Second), an AI technology that rapidly generates 3D scenes from a single photograph, SplatStereo is an experimental, non-commercial personal project created as a specialized tool for experiencing, editing, and exporting state-of-the-art 3D Gaussian Splatting in stereoscopic view.',
-            'btn-try-free': 'Try for Free',
+            'btn-try-free': 'Download for Free',
             'story-badge': 'Behind The Scenes',
             'story-title': 'The Behind-the-Scenes Journey:<br>Developing SplatStereo with AI.',
             'story-description': 'What happens when a non-programmer tries to build their very first macOS app using AI-driven "Vibe Coding"? Dive into this humorous and passionate behind-the-scenes article detailing the struggles and love that shaped SplatStereo.',
@@ -320,6 +328,11 @@ document.addEventListener('DOMContentLoaded', () => {
             'upd-header-subtitle': 'Continuous evolution for stability and performance.',
             'upd-show-older': 'View older release notes (v1.x)',
             'upd-hide-older': 'Hide older release notes',
+            'upd-213-1': 'Flicker-Free Metal Video Export Synchronization: Introduced a dedicated export guard (isExportingVideo) and strict generation-tracked depth sort waiting (prepareExportSort / poseGeneration) so each video frame renders strictly after sorting completes, completely eliminating preview redraw interference and back-to-front flicker.',
+            'upd-213-2': 'Close-Up Depth Stabilization & HDR Color Output Clamping: Adopted camera-forward projection sorting (sortByDistance = false) to prevent splat order flipping in extreme close-up shots, and clamped vertex shader sRGB output strictly to [0.0, 1.0] to prevent HDR blend flashes.',
+            'upd-213-3': '12x Faster O(N) 3-Pass LSD Radix Sort: Upgraded SplatSorter with an 11+11+10-bit 3-pass LSD Radix Sort, cutting sort time on ~1.18M splats from ~181 ms down to ~15 ms for dramatically faster video export and smoother interaction.',
+            'upd-213-4': 'Unified 5-Tab Studio Inspector (⌘1–⌘5) & Apply to All Keyframes: Adopted the unified 5-tab layout (General, Framing, Motion, Stereo, Export) with scope banners and single-click "Apply All KF" actions across framing, stereo depth, and color look.',
+            'upd-213-5': 'StereoStudioCore Foundation & Cross-App Workflow: Integrated the shared StereoStudioCore Swift package, enabling cross-app preset copy/paste (⌘⌥C / ⌘⌥V), automatic left-eye color extraction when dropping RGB+D PNGs (*_rgbd.png), and refined in-app updater flows.',
             'upd-211-1': 'Native Integration of "InfiniSplat (High-Fidelity / Surface-Aligned)": Integrated ZJU3DV\'s state-of-the-art surface-aligned 3DGS model (SIGGRAPH Asia 2026) alongside the standard fast SHARP engine, selectable with a single click in the 3DGS Generation Sheet.',
             'upd-211-2': 'Dedicated Guide: Video/Motion (SHARP) vs Still Stereo Photos (InfiniSplat): Explicit guidance in UI and docs: 【SHARP (Standard)】 is ideal for video, camera swings, and wide landscapes (~1s inference, stable metric depth), while 【InfiniSplat (High-Fidelity)】 excels for still stereo photos, indoor portraits, and print (~35s inference, surface-area sampling and implicit MLP eliminating silhouette cracks and spikes).',
             'upd-211-3': 'Strict On-Demand Model Download: Due to its ~3.14 GB size, InfiniSplat weights are downloaded strictly when clicking the download button. The application never initiates background downloads without explicit user request.',
@@ -578,21 +591,25 @@ document.addEventListener('DOMContentLoaded', () => {
             'upd-104b-2': 'GPU memory optimization for long-term stability.',
             'upd-104b-3': 'Improved app termination and project switching cleanup.',
             'dl-title': 'Experience it, Right Now.',
-            'dl-subtitle': 'SplatStereo v2.1.1 has been released.',
+            'dl-subtitle': 'SplatStereo v2.1.3 has been released.',
             'btn-download': 'Download SplatStereo',
             'dl-support': 'Supported on macOS 14.0+ (Apple Silicon Required)',
+            'dev-notice-box': '<strong>[Development Status Notice]</strong><p>SplatStereo is currently under active development. Users who download and run this application will be participating in ongoing specification improvements and debugging. Please expect potential bugs, instability, and evolving specifications.</p>',
             'foot-doc': 'Online Manual',
             'foot-privacy': 'Privacy Policy',
             'foot-credits': 'Acknowledgments',
             'foot-instagram': 'Instagram',
-            'disclaimer-title': 'Disclaimer & Licensing Note',
-            'disclaimer-content': 'SplatStereo is a personal, experimental project. It is strictly non-commercial and is not intended for any commercial activities. The "SHARP" AI technology and its pre-trained models used for 3DGS generation are subject to the Apple ML Research License (strictly limited to non-commercial research and experimental use). The AI model files are not bundled with this application; it utilizes a Bring Your Own Model (BYOM) framework where users download and install the model individually under their own responsibility.',
+            'disclaimer-title': 'Disclaimer, Development Status & Licensing Note',
+            'disclaimer-content': 'SplatStereo is an experimental, non-commercial personal project currently under active development and is not intended for any commercial activities. Users who download and use this application will be participating in ongoing specification improvements and debugging; please expect potential bugs or specification changes. The "SHARP" AI technology and its pre-trained models used for 3DGS generation are subject to the Apple ML Research License (strictly limited to non-commercial research and experimental use). The AI model files are not bundled with this application; it utilizes a Bring Your Own Model (BYOM) framework where users download and install the model individually under their own responsibility.',
             'lang-toggle': '日本語',
             'about-sharp-content': `<h3>About ml-sharp (SHARP) Technology</h3><p>At its core, SplatStereo utilizes the cutting-edge AI technology "<a href="https://apple.github.io/ml-sharp/" target="_blank" class="tech-link">SHARP</a>" (Sharp Monocular View Synthesis in Less Than a Second) developed by Apple Research.</p><div class="sharp-features"><ul><li><strong>Ultra-Fast Generation</strong>: Reconstructs a full 3D scene from a single photograph in less than a second using instantaneous neural network inference.</li><li><strong>Real-Time Rendering</strong>: The resulting 3D Gaussian Splatting models can be rendered at over 100 FPS on standard GPUs with photorealistic quality.</li><li><strong>Metric Accuracy</strong>: Maintains absolute metric scale, supporting authentic depth experiences and precise camera movements.</li><li><strong>Next-Gen Generalization</strong>: Leverages robust zero-shot learning to deliver consistent, high-quality reconstruction across any scene.</li></ul></div><p style="font-size: 0.9rem; color: #ff5e5e; margin-top: 15px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 15px;">*Disclaimer: All SHARP technology features require users to download the official models separately. This application is an experimental, non-commercial prototype and is not affiliated with Apple Inc.</p>`
         }
     };
 
-    let currentLang = localStorage.getItem('preferred-lang') || 'ja';
+    const urlLang = new URLSearchParams(window.location.search).get('lang');
+    let currentLang = (urlLang === 'ja' || urlLang === 'en')
+        ? urlLang
+        : (localStorage.getItem('preferred-lang') || 'ja');
     let isOlderUpdatesOpen = false;
 
     const updateToggleBtnText = (lang) => {

@@ -5,6 +5,7 @@ import CoreImage.CIFilterBuiltins
 import CoreGraphics
 import Vision
 import AppKit
+import StereoStudioCore
 
 /// 周辺拡張（Outpainting）の推論エンジンモード
 enum OutpaintEngineMode: Int, CaseIterable, Identifiable {
@@ -96,19 +97,25 @@ final class OutpaintRunner {
     
     /// デフォルトの `LaMa.mlpackage` 保存パス (`~/Library/Application Support/SplatStereo/Models/LaMa.mlpackage`)
     var defaultLaMaPackageURL: URL {
-        let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-        return appSupport
-            .appendingPathComponent("SplatStereo", isDirectory: true)
-            .appendingPathComponent("Models", isDirectory: true)
+        if let found = StudioModelLocator.locateExistingItem(
+            relativeSubpath: "Models/LaMa.mlpackage",
+            preferredAppFolder: "SplatStereo"
+        ) {
+            return found.url
+        }
+        return StudioModelLocator.preferredStorageDirectory(appFolder: "SplatStereo", subpath: "Models", createIfMissing: false)
             .appendingPathComponent("LaMa.mlpackage", isDirectory: true)
     }
     
     /// コンパイル済み `LaMa.mlmodelc` キャッシュパス
     private var cachedCompiledLaMaURL: URL {
-        let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-        return appSupport
-            .appendingPathComponent("SplatStereo", isDirectory: true)
-            .appendingPathComponent("Models", isDirectory: true)
+        if let found = StudioModelLocator.locateExistingItem(
+            relativeSubpath: "Models/LaMa.mlmodelc",
+            preferredAppFolder: "SplatStereo"
+        ) {
+            return found.url
+        }
+        return StudioModelLocator.preferredStorageDirectory(appFolder: "SplatStereo", subpath: "Models", createIfMissing: false)
             .appendingPathComponent("LaMa.mlmodelc", isDirectory: true)
     }
     

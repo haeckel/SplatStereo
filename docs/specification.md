@@ -1,10 +1,10 @@
-# SplatStereo (SHARP) ソフトウェア製品仕様書 (v2.1.1)
+# SplatStereo (SHARP) ソフトウェア製品仕様書 (v2.1.3)
 
 ---
 
 ## 1. 概要 (Introduction)
 
-**SplatStereo** (内部開発コード: **SHARP**) は、3D Gaussian Splatting (3DGS) 技術、Apple Silicon Native Metal レンダリング技術、および **デュアル 3DGS 生成エンジン（SHARP vs InfiniSplat）** をコアに据えた、macOS 向けのプロフェッショナル向け 3D ビジュアライゼーションおよびステレオ（立体視）アニメーション作成アプリケーションです。
+**SplatStereo** (内部開発コード: **SHARP**) は、3D Gaussian Splatting (3DGS) 技術、Apple Silicon Native Metal レンダリング技術、**デュアル 3DGS 生成エンジン（SHARP vs InfiniSplat）**、およびシリーズ共通 Swift パッケージ **StereoStudioCore** をコアに据えた、macOS 向けのプロフェッショナル向け 3D ビジュアライゼーションおよびステレオ（立体視）アニメーション作成アプリケーションです。
 
 単一の静止画から深度情報および 3D 空間を高精度に再構成し、高度なカメラ制御によるキーフレームアニメーションの作成、人間工学に基づいた立体視安全性（パーシバル快適帯・DFW）の監視、多様なステレオ表示方式による立体視プレビュー、および AVFoundation / Metal を用いた高品質な動画・画像エクスポートを提供します。
 
@@ -32,7 +32,13 @@ Apple Silicon (Mシリーズ) に最適化されており、SwiftUI によるネ
     - `unprojectGaussians` / `symmetricEigenDecomposition3x3` において、ガウス点ごとに発生していた計4,200万回以上のヒープ動的配列アロケーション（malloc）をスタック上の純粋スカラー演算に刷新し、ヒープアロケーションを0回に最適化。
     - `savePLY` のバイナリ構築において、3,200万回以上の `Data.append` を事前一括確保＋メモリ直接コピーに最適化し、PLY保存処理を大幅に高速化・省メモリ化。
     - Metal描画ループ（`draw(in:)`）を `autoreleasepool` で保護し、コマンドバッファのフレーム毎滞留を防止。
-  - **オフライン Metal エクスポート**: 静止画、動画、空間写真、空間ビデオのすべてのレンダリングを Metal ネイティブパイプラインから直接高画質出力。
+  - **3-Pass LSD Radix Sort による O(N) 超高速深度ソート [v2.1.3]**:
+    - `SplatSorter` に 11+11+10 bit（2048/2048/1024バケット）構成の 3-Pass LSD Radix Sort を新規実装し、従来の $O(N \log N)$ ソートから $O(N)$ へ刷新（118万点シーンでソート時間 約181ms → 約15ms、約12倍高速化）。
+  - **フレーム同期・ちらつき根絶型オフライン Metal エクスポート [v2.1.3]**:
+    - 静止画、動画、空間写真、空間ビデオのすべてのレンダリングを Metal ネイティブパイプラインから直接高画質出力。
+    - 動画書き出し中は `isExportingVideo` ガードにより通常プレビュー描画（`drawInternal` / 再描画ハンドラ）と SwiftUI 状態更新の割り込みを完全遮断。
+    - 書き出し専用パス `prepareExportSort(poseGeneration)` で毎フレームの非同期深度ソート完了（timeout 1.0s）を厳密に待機した上で `renderSnapshot(updateSortPose: false)` を実行し、フレーム間の前後飛び・ちらつきを完全解消。
+    - `Constants.sortByDistance = false`（カメラ前方投影軸ソート）により近接クローズアップでのガウシアン逆転を防止し、`SplatProcessing.metal` で sRGB 出力を `[0.0h, 1.0h]` にクランプして高輝度加算ブレンドによるカラーフラッシュを抑止。
 - **設定統合**:
   - メニュー「設定... (⌘,)」の一般タブ内に「Metal レンダラーを使用 (高画質ネイティブ)」チェックボックスを配置し、標準で Metal を有効化（従来の WebGL レンダラーへのフォールバックも維持）。
 
@@ -149,11 +155,14 @@ Apple Silicon (Mシリーズ) に最適化されており、SwiftUI によるネ
 
 ## 3. ユーザーインターフェース (UI/UX) 設計
 
-### 3.1 インスペクターサイドバーの構成
-1. **表示設定 (Viewer Settings)**: アスペクト比、ステレオモード、背景、左右スワップ（ショートカット: `⌘1`）。
-2. **カメラ＆立体感 (Camera & Depth)**: FOV、ステレオウィンドウ、デプス、キーフレーム座標（ショートカット: `⌘2`、パープル）。
-3. **モーション (Motion Settings)**: 手ブレ、軌道スイング、軸移動（ショートカット: `⌘3`、モーションピンク）。
-4. **書き出し設定 (Export Settings)**: 動画・静止画・空間写真・ポートレート出力（ショートカット: `⌘4`、ビデオティール）。
+### 3.1 5タブ構成 Studio インスペクター＆シリーズ連携 (⌘1〜⌘5) [v2.1.3]
+StereoStudio 三部作（SplatStereo / DepthStereo / PanorStereo）で完全統一された5タブ構成を採用し、各タブ最上部にスコープバナー（全体共通 / 選択中キーフレーム対象）を表示。単一選択キーフレーム時には **「全KF適用」** ボタンによる一括パラメータ同期が可能。
+1. **基本設定 (General)**: アスペクト比・カスタム比率、背景（単色/グラデーション）、プレビュー解像度（ショートカット: `⌘1`）。
+2. **構図・色調 (Framing & Color)**: カメラ座標、ズーム（FOV）、ロール、モデル位置（X/Y/Z）、ライティング、明るさ・コントラスト・黒レベル復元（ショートカット: `⌘2`）。
+3. **動画演出 (Motion)**: 手ブレ、軌道スイング、軸移動、補間イージング、フレームドロップ設定（ショートカット: `⌘3`）。
+4. **立体視・深度 (Stereo & Depth)**: 立体視方式、左右スワップ、自動ステレオウィンドウ調整、Focus・Depth、人間工学セーフティ・DFW・物理シネマリグ表示（ショートカット: `⌘4`）。
+5. **書き出し・出力 (Export)**: 動画・静止画・空間写真・空間ビデオ・ポートレート HEIC 書き出し、ループ/遷移制御（ショートカット: `⌘5`）。
+- **シリーズ横断プリセットクリップボード (`⌘⌥C` / `⌘⌥V`) ＆ RGB+D PNG 取り込み**: StereoStudio 三部作間で立体視・表示設定をクリップボード共有可能。また `*_rgbd.png` ドロップ時には左眼カラー画像を自動抽出して 3DGS 生成に取り込みます。
 
 ### 3.2 UI 操作性の最適化
 - **UI大文字モード**: UI全体の文字サイズを約1.2倍に拡大するアクセシビリティ対応。
@@ -182,20 +191,20 @@ graph TD
     MTR -->|Metal テクスチャ / CVPixelBuffer| EXP
 ```
 
-- **SwiftUI App (`SplatStereoApp`, `ContentView`, `AppSettings`)**:
-  - アプリのライフサイクル、状態管理、インスペクターUI、ショートカット、オートセーブ、モデル管理。
-- **MetalKit Native レンダラー (`MetalSceneView`, `MetalSceneRenderer`, `SplatRenderer`)**:
-  - MetalKit (`MTKView`) とカスタムコンピュート/頂点シェーダーによる Apple Silicon 完全最適化描画。
+- **共通基盤パッケージ (`StereoStudioCore`)**:
+  - `StudioAboutView`, `StudioHelpView`, `StudioUpdateManager`, `StudioPresetClipboard`, `StudioErgonomics`, `StudioVideoExporter`, `StudioSpatialPhotoExporter`, `StudioPortraitPhotoExporter` をシリーズ共通パッケージとして提供。
+- **SwiftUI App (`SHARPApp`, `ContentView`, `AppSettings`)**:
+  - アプリのライフサイクル、5タブ Studio インスペクター UI、状態監視、ショートカット、オートセーブ、モデル管理。
+- **MetalKit Native レンダラー (`MetalSceneView`, `MetalSceneRenderer`, `SplatRenderer`, `SplatSorter`)**:
+  - MetalKit (`MTKView`) とカスタムシェーダー（`SplatProcessing.metal`）による Apple Silicon 最適化描画、3-Pass LSD Radix Sort、書き出し専用フレーム同期。
 - **デュアル 3DGS 生成エンジン**:
   - **SHARPModelRunner**: Apple CoreML ネイティブ推論による高速標準 3DGS 生成（約1秒）。
   - **InfiniSplatRunner**: ZJU3DV による表面整列 3DGS 生成（約30〜35秒、MPS、独立Pythonサブプロセス実行・推論後100%メモリ自動返却）。
 - **AI補助モデルランナー**:
   - **DDColorRunner**: 白黒写真の無劣化 AI 超高品位カラー化。
   - **OutpaintRunner**: LaMa CoreML による解像度フリー AI 周辺拡張。
-- **人間工学ステレオ管理 (`StereoErgonomics`)**:
-  - 視差角、ジオプター、パーシバル帯、DFW、実寸シネマリグ光学計算。
-- **エクスポートエンジン (`VideoExporter`, `SpatialPhotoExporter`, `PortraitPhotoExporter`)**:
-  - AVFoundation および Metal テクスチャ直接読み出しによる高速・高品質ファイル生成。
+- **互換エイリアス・ブリッジ (`UpdateManager.swift`)**:
+  - `StereoStudioCore` のアップデート機構・各エクスポーター・人間工学モジュールへの統合。
 
 ---
 
@@ -303,53 +312,49 @@ SplatStereo プロジェクトは、人間が読める JSON 形式で保存さ�
 ├── README.md                        # プロジェクト概要・導入ガイド
 ├── Readme.text                      # リリース履歴・リリースノート
 ├── THIRD_PARTY_NOTICES.md           # オープンソースライセンス通知
-├── build_dmg.sh                     # アプリケーションDMGビルド用スクリプト
+├── build_dmg.sh                     # ../scripts/build_release_dmg.sh 呼び出しラッパー
 ├── background.png                   # ビルド用背景画像
 │
 ├── /docs                            # 開発ドキュメントおよび技術調査レポート
-│   ├── specification.md             # 本製品仕様書 (v2.1.1)
+│   ├── specification.md             # 本製品仕様書 (v2.1.3)
 │   ├── manual_ja.md                 # アプリケーション操作マニュアル（日本語）
 │   └── ...                          # 各種調査技術レポート等
 │
 ├── /scripts                         # 開発用およびアセットメンテナンス用スクリプト
-│   ├── patch_script_old_betas.py    # ベータ版翻訳差分インジェクションスクリプト
-│   └── fix_effects_interface.py     # WebGLエフェクトクラスメソッド自動修復スクリプト
 │
 ├── /website                         # 公式Webサイトおよびアップデート配信
 │   ├── index.html                   # 公式トップページ
 │   ├── docs.html / docs_en.html     # オンラインマニュアル（日本語・英語）
 │   ├── credits.html                 # 謝辞およびオープンソースクレジット
+│   ├── trilogy-shared.css / .js     # 三部作共通ナビ・コンポーネント
 │   ├── update.json                  # アプリアップデートメタデータ
 │   └── script.js / styles.css       # スクリプトおよびスタイル
 │
 └── /SHARP                           # アプリケーションソースコードのメインディレクトリ
-    ├── SHARPApp.swift               # アプリの起動、メニューコマンド、設定管理、AboutView
-    ├── ContentView.swift            # メインUI、インスペクター、状態監視、オートセーブ
+    ├── SHARPApp.swift               # アプリの起動、メニューコマンド、設定管理、Studio連携
+    ├── ContentView.swift            # メインUI、5タブインスペクター、状態監視、オートセーブ
     ├── AppSettings.swift            # グローバル設定、レンダラー設定、UI大文字モード、モデル管理設定
     │
     ├── /MetalRender                 # Apple Silicon Native Metal 3DGS レンダリングエンジン
-    │   ├── /MetalSplatter           # MetalKit ラスタライザー、GPU 頂点/コンピュートシェーダー
+    │   ├── /MetalSplatter           # MetalKit ラスタライザー、SplatSorter (Radix Sort)、シェーダー
     │   ├── /PLYIO                   # PLY/Splat バイナリ非同期ストリーミングパーサー (FastSplatPLYReader)
-    │   └── /Scene                   # MetalSceneRenderer、MetalSceneView、ステレオ合成、キーフレーム補間
+    │   └── /Scene                   # MetalSceneRenderer、MetalSceneView、書き出しフレーム同期
     │
     ├── SHARPModelRunner.swift       # Apple CoreML ネイティブ推論エンジン（SHARP、約1秒）
     ├── InfiniSplatRunner.swift      # 次世代 3DGS 生成エンジン（InfiniSplat、独立プロセス、推論後メモリ解放）
     ├── DDColorRunner.swift          # 白黒写真 AI 超高品位カラー化エンジン (DDColor Tiny CoreML)
     ├── OutpaintRunner.swift         # 解像度フリー AI 周辺拡張エンジン (LaMa CoreML)
     ├── ModelDownloader.swift        # AIモデルの手動オンデマンドダウンロード・進捗管理
-    ├── StereoErgonomics.swift       # 人間工学ステレオ（視差角・ジオプター・パーシバル帯・DFW・シネマリグ）
-    │
     ├── WebViewPreview.swift         # WebGL (WKWebView) レンダリングブリッジ (フォールバック)
-    ├── VideoExporter.swift          # 動画エンコード処理 (AVFoundation / Metal)
-    ├── PortraitPhotoExporter.swift  # 深度データ付き HEIC 縦位置ボケ写真エクスポート処理
-    ├── SpatialPhotoExporter.swift   # Vision Pro対応 空間写真エクスポート処理
-    ├── UpdateManager.swift          # アプリのアップデート検知・通知シート
-    ├── BatchProcessor.swift         # 複数画像の一括 3DGS 自動生成バッチ処理
+    ├── UpdateManager.swift          # StereoStudioCore StudioUpdateManager エイリアス
+    ├── BatchConversionSheet.swift   # 複数画像の一括 3DGS 自動生成バッチ処理UI
+    ├── Info.plist                   # アプリバンドルメタデータ
     │
     ├── help_ja.html                 # アプリ内ヘルプ（日本語、FAQアコーディオン内蔵）
     ├── help_en.html                 # アプリ内ヘルプ（英語）
     └── portrait_template.heic       # ポートレート写真書き出し用メタデータ内蔵HEICテンプレート
 ```
+*(※ AboutView・HelpView・VideoExporter・SpatialPhotoExporter・PortraitPhotoExporter・StereoErgonomics は共通 Swift Package `../StereoStudioCore` へ統合されています。)*
 
 ---
 

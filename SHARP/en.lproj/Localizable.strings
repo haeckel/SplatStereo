@@ -252,10 +252,11 @@
 "video_direction_left" = "Left";
 "menu_show_all" = "Show All Sections";
 "menu_collapse_all" = "Collapse All Sections";
-"menu_navigate_viewer" = "Go to Display Settings";
-"menu_navigate_keyframe" = "Go to Stereo & Camera Settings";
-"menu_navigate_video" = "Go to Motion Settings";
-"menu_navigate_image" = "Go to Export Settings";
+"menu_navigate_viewer" = "Go to General Tab";
+"menu_navigate_keyframe" = "Go to Framing Tab";
+"menu_navigate_video" = "Go to Motion Tab";
+"menu_navigate_stereo" = "Go to Stereo & Depth Tab";
+"menu_navigate_image" = "Go to Export Tab";
 "menu_toggle_fullscreen" = "Enter Full Screen";
 "menu_sidebar" = "Show Sidebar";
 "exit_full_screen" = "Exit Full Screen";
@@ -422,10 +423,17 @@
 "update_downloading" = "Downloading...";
 "update_opening_installer" = "Opening installer...";
 "update_cancel" = "Cancel";
+"update_ready_title" = "Installer Opened";
+"update_ready_instruction" = "Drag and drop SplatStereo into the Applications folder in Finder to replace it.\nPlease quit the app to complete the update.";
+"update_btn_quit" = "Quit App to Install";
+"update_btn_close" = "Install Later";
 "update_error_download" = "Download failed";
+"update_check_error_title" = "Update Check Error";
+"update_already_latest" = "SplatStereo is up to date";
 
-/* About Window */
+/* About Window & Update */
 "menu_about" = "About SplatStereo";
+"menu_check_for_updates" = "Check for Updates…";
 
 /* License & Disclaimer */
 "settings_license_title" = "[Important] AI Model License Agreement";
@@ -572,3 +580,46 @@
 "settings_infinisplat_desc" = "[Best for Still Stereo Photos & Portraits] Next-gen 3DGS model preventing silhouette cracking. Runs as an isolated Python process and frees 100% memory upon completion.";
 "settings_infinisplat_status_ready" = "Installed (Apple Silicon MPS / 3.1GB weights)";
 "settings_infinisplat_status_not_ready" = "Not installed (On-demand)";
+
+
+/* Studio Inspector Tabs (5-Tab Architecture) */
+"inspector_tab_general" = "General Settings";
+"inspector_tab_general_short" = "General";
+"inspector_tab_framing" = "Framing & Look";
+"inspector_tab_framing_short" = "Framing";
+"inspector_tab_motion" = "Motion & Video";
+"inspector_tab_motion_short" = "Motion";
+"inspector_tab_stereo" = "3D Stereo & Depth";
+"inspector_tab_stereo_short" = "Stereo";
+"inspector_tab_export" = "Export";
+"inspector_tab_export_short" = "Export";
+
+/* Scope Banner & Batch Apply */
+"scope_global_badge" = "Global Settings (Entire Project)";
+"scope_global_general_desc" = "Applies across the entire project: aspect ratio guides and background display.";
+"scope_global_stereo_desc" = "Stereo mode, L/R swap, and border settings apply across the entire project.";
+"scope_global_export_desc" = "Configures sequence looping and video/image export output.";
+"scope_keyframe_badge" = "Per Keyframe";
+"scope_keyframe_framing_desc" = "Camera framing and color look are saved per keyframe and interpolated during playback.";
+"scope_keyframe_stereo_desc" = "Stereo Focus, Depth, and ergonomics/rig controls are saved per keyframe.";
+"scope_keyframe_motion_desc" = "Configures motion preset, duration, shake, and easing for the selected keyframe.";
+"scope_keyframe_editing_fmt %lld %lld" = "Editing: Keyframe #%lld of %lld";
+"scope_keyframe_locked_badge" = "Locked";
+"scope_keyframe_multi_fmt %lld" = "%lld keyframes selected (select one to edit)";
+"section_camera_framing" = "Camera Framing & Model Placement";
+"section_stereo_framing" = "Stereo Look (Focus & Depth)";
+"section_color_look" = "Look & Color Grading";
+"stereo_disabled_2d_hint" = "Stereo focus and depth are inactive while 2D mode is selected.";
+"btn_apply_all_keyframes" = "Apply All";
+"help_apply_all_framing" = "Apply current Zoom (FOV), Roll, and Model Offset/Scale to all keyframes (preserves each camera angle).";
+"help_apply_all_stereo" = "Apply current Focus, Depth, and stereo ergonomics/cinema rig settings to all keyframes.";
+"help_apply_all_color" = "Apply current Brightness, Contrast, and Black Point to all keyframes.";
+"toast_applied_all_keyframes %lld" = "Applied to all %lld keyframes";
+
+/* Cross-App Studio Preset Clipboard */
+"menu_copy_studio_preset" = "Copy Stereo & Look Preset";
+"menu_paste_studio_preset" = "Paste Stereo & Look Preset";
+"toast_studio_preset_copied" = "Copied Stereo & Look preset to clipboard";
+"toast_studio_preset_pasted" = "Applied Stereo & Look preset from clipboard";
+"toast_studio_preset_empty" = "No valid Stereo Studio preset found on clipboard";
+"toast_rgbd_imported" = "Extracted left RGB color image from RGB+D image";

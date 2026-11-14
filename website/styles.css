@@ -1191,5 +1191,66 @@ footer {
     transform: scale(1.15) rotate(8deg);
 }
 
+/* Development Status Pill & Notice Box */
+.hero-version-row {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 32px;
+}
+
+.hero-version-row .hero-version {
+    margin-bottom: 0;
+}
+
+.dev-status-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+}
+
+.dev-status-pill.status-dev {
+    background: rgba(56, 189, 248, 0.14);
+    color: #7DD3FC;
+    border: 1px solid rgba(56, 189, 248, 0.4);
+}
+
+.dev-status-pill.status-early {
+    background: rgba(245, 158, 11, 0.16);
+    color: #FCD34D;
+    border: 1px solid rgba(245, 158, 11, 0.45);
+}
+
+.dev-notice-box {
+    max-width: 720px;
+    margin: 28px auto 0;
+    padding: 18px 24px;
+    border-radius: 14px;
+    background: rgba(245, 158, 11, 0.08);
+    border: 1px solid rgba(245, 158, 11, 0.32);
+    border-left: 4px solid #F59E0B;
+    text-align: left;
+}
+
+.dev-notice-box strong {
+    display: block;
+    color: #FCD34D;
+    font-size: 0.95rem;
+    margin-bottom: 6px;
+}
+
+.dev-notice-box p {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.75;
+    color: #E2E8F0;
+}
+
 
 

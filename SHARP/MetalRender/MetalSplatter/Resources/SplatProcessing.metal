@@ -234,8 +234,8 @@ FragmentIn splatVertex(Splat splat,
                           projectedCenter.w);
     out.relativePosition = kBoundsRadius * relativeCoordinates;
 
-    // Output sRGB color directly matching WebGL (Three.js SplatMesh) behavior
-    out.color = half4(srgbColor, splat.color.a);
+    // Output sRGB color clamped to [0, 1] matching WebGL RGBA8 fragment output and preventing un-clamped HDR blending jumps
+    out.color = half4(clamp(srgbColor, half3(0.0h), half3(1.0h)), splat.color.a);
     return out;
 }
 

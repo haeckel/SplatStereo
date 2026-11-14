@@ -1,7 +1,8 @@
 import Foundation
 import SwiftUI
+import StereoStudioCore
 
-class AppSettings: ObservableObject {
+class AppSettings: ObservableObject, StereoErgonomicsSettings, StudioPresetCoreSettings {
     @AppStorage("modelPath") var modelPath: String = ""
     
     @Published var stereoMode: Int = UserDefaults.standard.object(forKey: "stereoMode") as? Int ?? 4 {
@@ -103,7 +104,10 @@ class AppSettings: ObservableObject {
     }
     
     @Published var useLargeTextMode: Bool = UserDefaults.standard.bool(forKey: "useLargeTextMode") {
-        didSet { UserDefaults.standard.set(useLargeTextMode, forKey: "useLargeTextMode") }
+        didSet {
+            UserDefaults.standard.set(useLargeTextMode, forKey: "useLargeTextMode")
+            StudioAccessibilityState.shared.useLargeTextMode = useLargeTextMode
+        }
     }
     
     @Published var isModelLoaded: Bool = false
@@ -181,6 +185,12 @@ class AppSettings: ObservableObject {
             self.releaseAIModelsAfterGeneration = true
             UserDefaults.standard.set(true, forKey: "releaseAIModelsAfterGeneration")
         }
+        
+        StereoErgonomics.configure(profile: .gaussianSplat3D)
+        StudioAccessibilityState.shared.useLargeTextMode = self.useLargeTextMode
+        StudioDirtyTracker.onMarkDirty = {
+            AppSettings.shared.isDirty = true
+        }
     }
     
     static let shared = AppSettings()
@@ -188,88 +198,5 @@ class AppSettings: ObservableObject {
     var modelURL: URL? {
         guard !modelPath.isEmpty else { return nil }
         return URL(fileURLWithPath: modelPath)
-    }
-}
-
-extension Font {
-    static func appSystem(size: CGFloat, weight: Font.Weight = .regular, design: Font.Design = .default) -> Font {
-        let isLarge = AppSettings.shared.useLargeTextMode
-        let scale: CGFloat = isLarge ? 1.2 : 1.0
-        return .system(size: size * scale, weight: weight, design: design)
-    }
-    
-    static func appSemantic(_ style: Font.TextStyle, weight: Font.Weight = .regular) -> Font {
-        let isLarge = AppSettings.shared.useLargeTextMode
-        let scale: CGFloat = isLarge ? 1.2 : 1.0
-        
-        let baseSize: CGFloat
-        switch style {
-        case .largeTitle: baseSize = 26
-        case .title: baseSize = 22
-        case .title2: baseSize = 19
-        case .title3: baseSize = 17
-        case .headline: baseSize = 15
-        case .body: baseSize = 13
-        case .callout: baseSize = 12
-        case .subheadline: baseSize = 11
-        case .footnote: baseSize = 10
-        case .caption: baseSize = 9
-        case .caption2: baseSize = 8
-        @unknown default: baseSize = 13
-        }
-        
-        return .system(size: baseSize * scale, weight: weight)
-    }
-}
-
-struct AppSemanticFontModifier: ViewModifier {
-    @ObservedObject var settings = AppSettings.shared
-    let style: Font.TextStyle
-    let weight: Font.Weight
-    
-    func body(content: Content) -> some View {
-        let isLarge = settings.useLargeTextMode
-        let scale: CGFloat = isLarge ? 1.2 : 1.0
-        
-        let baseSize: CGFloat
-        switch style {
-        case .largeTitle: baseSize = 26
-        case .title: baseSize = 22
-        case .title2: baseSize = 19
-        case .title3: baseSize = 17
-        case .headline: baseSize = 15
-        case .body: baseSize = 13
-        case .callout: baseSize = 12
-        case .subheadline: baseSize = 11
-        case .footnote: baseSize = 10
-        case .caption: baseSize = 9
-        case .caption2: baseSize = 8
-        @unknown default: baseSize = 13
-        }
-        
-        return content.font(.system(size: baseSize * scale, weight: weight))
-    }
-}
-
-struct AppSystemFontModifier: ViewModifier {
-    @ObservedObject var settings = AppSettings.shared
-    let size: CGFloat
-    let weight: Font.Weight
-    let design: Font.Design
-    
-    func body(content: Content) -> some View {
-        let isLarge = settings.useLargeTextMode
-        let scale: CGFloat = isLarge ? 1.2 : 1.0
-        return content.font(.system(size: size * scale, weight: weight, design: design))
-    }
-}
-
-extension View {
-    func appSemanticFont(_ style: Font.TextStyle, weight: Font.Weight = .regular) -> some View {
-        self.modifier(AppSemanticFontModifier(style: style, weight: weight))
-    }
-    
-    func appSystemFont(size: CGFloat, weight: Font.Weight = .regular, design: Font.Design = .default) -> some View {
-        self.modifier(AppSystemFontModifier(size: size, weight: weight, design: design))
     }
 }

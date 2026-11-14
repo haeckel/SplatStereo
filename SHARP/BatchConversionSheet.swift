@@ -1,4 +1,5 @@
 import SwiftUI
+import StereoStudioCore
 
 struct BatchConversionSheet: View {
     @Environment(\.dismiss) var dismiss

@@ -1,4 +1,5 @@
 import SwiftUI
+import StereoStudioCore
 import WebKit
 import AppKit
 import UniformTypeIdentifiers

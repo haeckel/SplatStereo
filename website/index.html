@@ -20,7 +20,8 @@
 
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <link rel="stylesheet" href="styles.css?v=2.1.1">
+    <link rel="stylesheet" href="styles.css?v=2.1.3">
+    <link rel="stylesheet" href="trilogy-shared.css?v=2.1.3">
 </head>
 <body>
 
@@ -48,12 +49,15 @@
             </a>
             <div class="hero-text-panel reveal">
                 <div class="hero-app-name"><span class="splat">Splat</span><span class="stereo">Stereo</span></div>
-                <div class="hero-version" data-i18n="hero-version">v2.1.1 (2026.11.04)</div>
+                <div class="hero-version-row">
+                    <div class="hero-version" data-i18n="hero-version">v2.1.3 (2026.11.14)</div>
+                    <span class="dev-status-pill status-dev" data-i18n="dev-status-badge">現在開発中</span>
+                </div>
                 <div class="badge-zen">Next-Gen Spatial Computing</div>
                 <h1 data-i18n="hero-title"><span>次元を超え、</span><br><span>空間を再構築する。</span></h1>
                 <p data-i18n="hero-subtitle">SplatStereo は、1枚の画像からシネマティックな 3D 空間を生成し、高度なカメラワークと立体視での体験を可能にする macOS 専用アプリケーションです。</p>
                 <div class="hero-btns">
-                    <a href="#download" class="btn-cta" data-i18n="btn-try-free" style="padding: 16px 40px; font-size: 1.1rem;">無料で試す</a>
+                    <a href="#download" class="btn-cta" data-i18n="btn-try-free" style="padding: 16px 40px; font-size: 1.1rem;">今すぐ無料ダウンロード</a>
                 </div>
             </div>
         </div>
@@ -66,6 +70,9 @@
             </p>
         </div>
     </section>
+
+    <!-- Stereo Creative Studio Trilogy Section (Mounted by trilogy-shared.js) -->
+    <div id="trilogy-mount" data-current="splat" data-asset-version="2.1.3"></div>
 
     <section class="dev-story" id="story">
         <div class="container reveal">
@@ -165,9 +172,13 @@
     <section class="download" id="download" style="padding: 100px 20px; text-align: center;">
         <div class="reveal">
             <h2 data-i18n="dl-title" style="font-size: 3rem; margin-bottom: 24px;">体験を、今すぐ。</h2>
-            <p data-i18n="dl-subtitle" style="color: var(--accent-green-glow); font-weight: 600; text-shadow: 0 0 15px rgba(20, 153, 84, 0.3); margin-bottom: 40px;">SplatStereo v2.1.1 がリリースされました。</p>
+            <p data-i18n="dl-subtitle" style="color: var(--accent-green-glow); font-weight: 600; text-shadow: 0 0 15px rgba(20, 153, 84, 0.3); margin-bottom: 40px;">SplatStereo v2.1.3 がリリースされました。</p>
             <a href="https://splatstereo.p-media.jp/SplatStereo.dmg" class="btn-cta" data-i18n="btn-download" style="padding: 20px 60px; font-size: 1.2rem;">SplatStereo をダウンロード</a>
             <p data-i18n="dl-support" style="margin-top: 20px; font-size: 0.8rem; color: #555;">Supported on macOS 14.0+ (Apple Silicon Required)</p>
+            <div class="dev-notice-box" data-i18n="dev-notice-box">
+                <strong>【開発中のソフトウェアに関するご注意】</strong>
+                <p>SplatStereo は現在も開発・改良を続けているソフトウェアです。ダウンロードしてご利用いただくユーザーには、アプリの仕様向上およびデバッグ作業にお付き合いいただく形となります。不具合の発生や今後の仕様変更の可能性がありますので、あらかじめご了承のうえお試しください。</p>
+            </div>
 
         </div>
     </section>
@@ -178,6 +189,21 @@
             <p data-i18n="upd-header-subtitle">安定性とパフォーマンスの向上のため、進化し続けます。</p>
         </div>
         <div class="updates-container reveal">
+            <!-- v2.1.3 -->
+            <div class="changelog-item">
+                <div class="version-header">
+                    <span class="version-tag">v2.1.3</span>
+                    <span class="version-date">2026.11.14</span>
+                </div>
+                <ul class="change-list">
+                    <li data-i18n="upd-213-1"></li>
+                    <li data-i18n="upd-213-2"></li>
+                    <li data-i18n="upd-213-3"></li>
+                    <li data-i18n="upd-213-4"></li>
+                    <li data-i18n="upd-213-5"></li>
+                </ul>
+            </div>
+
             <!-- v2.1.1 -->
             <div class="changelog-item">
                 <div class="version-header">
@@ -1202,6 +1228,9 @@
     </div>
 </section>
 
+    <!-- Stereo Realist Heritage & Historical Inspiration Section (Mounted by trilogy-shared.js) -->
+    <div id="heritage-mount" data-current="splat" data-asset-version="2.1.3"></div>
+
     <!-- Disclaimer / Licensing Note Section -->
     <section class="disclaimer" id="disclaimer" style="padding: 60px 20px; background: rgba(255, 255, 255, 0.02); border-top: 1px solid var(--border-glass); text-align: center;">
         <div class="container reveal" style="max-width: 800px; margin: 0 auto;">
@@ -1213,6 +1242,7 @@
     <footer>
         <div class="footer-content">
             <div class="logo"><span class="splat">Splat</span><span class="stereo">Stereo</span></div>
+            <div id="footer-trilogy-mount" data-current="splat"></div>
             <div class="footer-sns">
                 <a href="https://www.instagram.com/splatstereo/" target="_blank" rel="noopener noreferrer" class="sns-link instagram" aria-label="Instagram">
                     <svg viewBox="0 0 24 24" width="18" height="18">
@@ -1229,6 +1259,7 @@
         </div>
     </footer>
 
-    <script src="script.js?v=2.1.1"></script>
+    <script src="trilogy-shared.js?v=2.1.3"></script>
+    <script src="script.js?v=2.1.3"></script>
 </body>
 </html>

@@ -252,10 +252,11 @@
 "video_direction_left" = "左回転";
 "menu_show_all" = "すべて表示";
 "menu_collapse_all" = "すべて閉じる";
-"menu_navigate_viewer" = "表示設定へ移動";
-"menu_navigate_keyframe" = "立体感＆カメラ設定へ移動";
-"menu_navigate_video" = "モーション設定へ移動";
-"menu_navigate_image" = "書き出し設定へ移動";
+"menu_navigate_viewer" = "基本設定タブへ移動";
+"menu_navigate_keyframe" = "構図タブへ移動";
+"menu_navigate_video" = "動画演出タブへ移動";
+"menu_navigate_stereo" = "立体視・深度タブへ移動";
+"menu_navigate_image" = "出力タブへ移動";
 "menu_toggle_fullscreen" = "フルスクリーンにする";
 "menu_sidebar" = "サイドバーを表示";
 "exit_full_screen" = "全画面表示を終了";
@@ -422,10 +423,17 @@
 "update_downloading" = "ダウンロード中...";
 "update_opening_installer" = "インストーラを開いています...";
 "update_cancel" = "キャンセル";
+"update_ready_title" = "インストーラを開きました";
+"update_ready_instruction" = "Finder で SplatStereo を Applications フォルダへドラッグ＆ドロップして上書きしてください。\n上書きを完了するため、アプリを終了してください。";
+"update_btn_quit" = "アプリを終了して更新";
+"update_btn_close" = "後で手動で上書きする";
 "update_error_download" = "ダウンロードに失敗しました";
+"update_check_error_title" = "アップデート確認エラー";
+"update_already_latest" = "お使いの SplatStereo は最新です";
 
-/* About Window */
+/* About Window & Update */
 "menu_about" = "SplatStereo について";
+"menu_check_for_updates" = "アップデートを確認…";
 
 /* License & Disclaimer */
 "settings_license_title" = "【重要】AIモデルの利用規約について";
@@ -572,3 +580,46 @@
 "settings_infinisplat_desc" = "【静止画ステレオ写真・ポートレート向け】人物や曲面周囲のひび割れを防ぐ次世代3DGSモデルです。推論時のみ独立プロセス（Python）で実行され、生成完了時にメモリを100%自動返却します。";
 "settings_infinisplat_status_ready" = "インストール済み (MPS対応 / 重み3.1GB)";
 "settings_infinisplat_status_not_ready" = "未インストール (オンデマンド)";
+
+
+/* Studio Inspector Tabs (5-Tab Architecture) */
+"inspector_tab_general" = "基本設定";
+"inspector_tab_general_short" = "基本設定";
+"inspector_tab_framing" = "構図・色調";
+"inspector_tab_framing_short" = "構図";
+"inspector_tab_motion" = "動画演出";
+"inspector_tab_motion_short" = "動画演出";
+"inspector_tab_stereo" = "立体視・深度";
+"inspector_tab_stereo_short" = "立体視";
+"inspector_tab_export" = "書き出し・出力";
+"inspector_tab_export_short" = "出力";
+
+/* Scope Banner & Batch Apply */
+"scope_global_badge" = "基本設定（作品全体に共通）";
+"scope_global_general_desc" = "アスペクト比ガイドや背景設定など作品全体の表示設定を行います。";
+"scope_global_stereo_desc" = "立体視方式・左右入替・枠線設定は作品全体に適用されます。";
+"scope_global_export_desc" = "シーケンス全体のループ再生や動画・静止画の書き出し設定を行います。";
+"scope_keyframe_badge" = "キーフレーム対象";
+"scope_keyframe_framing_desc" = "カメラ構図と色調は選択中キーフレームに保存され、再生時に補間されます。";
+"scope_keyframe_stereo_desc" = "Focus・Depth・エルゴノミクス等の立体演出は選択中キーフレームに保存されます。";
+"scope_keyframe_motion_desc" = "選択中キーフレームの動作プリセット・再生時間・手ブレ・補間を設定します。";
+"scope_keyframe_editing_fmt %lld %lld" = "編集中: キーフレーム #%lld / %lld";
+"scope_keyframe_locked_badge" = "ロック中";
+"scope_keyframe_multi_fmt %lld" = "%lld 件を選択中（単一選択時に編集可能）";
+"section_camera_framing" = "カメラ構図・モデル位置";
+"section_stereo_framing" = "立体演出（Focus & Depth）";
+"section_color_look" = "ルック・色調演出";
+"stereo_disabled_2d_hint" = "立体視方式が 2D のため、視差パラメータは現在無効です。";
+"btn_apply_all_keyframes" = "全KF適用";
+"help_apply_all_framing" = "現在の ズーム (FOV)・傾き (Roll)・モデル位置 を全キーフレームに統一適用します（各カメラアングル向きは保持）。";
+"help_apply_all_stereo" = "現在の Focus・Depth・立体演出（DFW／シネマリグ等）を全キーフレームに統一適用します。";
+"help_apply_all_color" = "現在の 明るさ・コントラスト・黒レベル復元 を全キーフレームに統一適用します。";
+"toast_applied_all_keyframes %lld" = "全 %lld 件のキーフレームに適用しました";
+
+/* Cross-App Studio Preset Clipboard */
+"menu_copy_studio_preset" = "ステレオ・表示設定をコピー";
+"menu_paste_studio_preset" = "ステレオ・表示設定を貼り付け";
+"toast_studio_preset_copied" = "ステレオ・表示設定をクリップボードへコピーしました";
+"toast_studio_preset_pasted" = "ステレオ・表示設定を貼り付けました";
+"toast_studio_preset_empty" = "クリップボードに有効な Stereo Studio 設定がありません";
+"toast_rgbd_imported" = "RGB+D 画像から左側のカラー画像を抽出しました";

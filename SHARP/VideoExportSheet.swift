@@ -1,4 +1,5 @@
 import SwiftUI
+import StereoStudioCore
 
 struct VideoExportSheet: View {
     @Environment(\.dismiss) var dismiss

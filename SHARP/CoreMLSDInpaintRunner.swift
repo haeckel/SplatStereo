@@ -2,6 +2,7 @@ import Foundation
 import CoreML
 import CoreGraphics
 import AppKit
+import StereoStudioCore
 
 // MARK: - Architecture-safe 16-bit Float Compatibility for CoreML MLMultiArray
 #if arch(arm64)
@@ -182,10 +183,13 @@ final class CoreMLSDInpaintRunner {
     let alphasCumprod: [Float]
     
     static var defaultModelsDirectory: URL {
-        let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-        return appSupport
-            .appendingPathComponent("SplatStereo", isDirectory: true)
-            .appendingPathComponent("Models", isDirectory: true)
+        if let found = StudioModelLocator.locateExistingItem(
+            relativeSubpath: "Models/CoreML-SD15-Inpainting",
+            preferredAppFolder: "SplatStereo"
+        ) {
+            return found.url
+        }
+        return StudioModelLocator.preferredStorageDirectory(appFolder: "SplatStereo", subpath: "Models", createIfMissing: false)
             .appendingPathComponent("CoreML-SD15-Inpainting", isDirectory: true)
     }
     

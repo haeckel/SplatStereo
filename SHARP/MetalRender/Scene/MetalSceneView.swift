@@ -1,4 +1,5 @@
 import SwiftUI
+import StereoStudioCore
 import MetalKit
 import UniformTypeIdentifiers
 
@@ -417,6 +418,7 @@ struct MetalSceneView: NSViewRepresentable {
         var lastProcessedSaveImageID: Int = 0
         var lastProcessedExportFrameID: Int = 0
         var wasExportingVideo: Bool = false
+        var exportGeneration: UInt64 = 0
         var lastSyncedTheta: Double = -9999.0
         var lastSyncedPhi: Double = -9999.0
         var lastSyncedSwingPivot: Double = -9999.0
@@ -868,24 +870,40 @@ struct MetalSceneView: NSViewRepresentable {
             renderer.modelScale = state.modelScale
 
             let targetSize = CGSize(width: parent.exportWidth, height: parent.exportHeight)
-            let snapshot = renderer.renderSnapshot(targetSize: targetSize, isSpatial: parent.isSpatialVideo)
+            let isSpatial = parent.isSpatialVideo
+            let signalID = parent.exportFrameSignal
+            let frameToken = self.exportGeneration
 
-            // CRITICAL: Post notifications asynchronously on main thread so that
-            // SwiftUI's updateNSView cycle completes cleanly before the sheet modifies state.
-            DispatchQueue.main.async {
-                if parent.isSpatialVideo {
-                    if let left = snapshot.leftEye, let right = snapshot.rightEye {
-                        print("[MetalSceneView] 📸 Notification posted: SpatialFrameCaptured (frameSignal: \(parent.exportFrameSignal))")
-                        NotificationCenter.default.post(name: NSNotification.Name("SpatialFrameCaptured"), object: [left, right])
-                    } else {
-                        print("[MetalSceneView] ❌ Spatial snapshot frames are nil")
+            // 現在のフレーム姿勢で強制深度ソートを実行し、完了後にのみスナップショット描画を行う（ノンブロッキング）
+            renderer.prepareExportSort(targetSize: targetSize, isSpatial: isSpatial) { [weak self] in
+                DispatchQueue.main.async {
+                    guard let self, let renderer = self.renderer, let currentParent = self.parent else { return }
+                    guard currentParent.isExportingVideo,
+                          self.exportGeneration == frameToken,
+                          self.lastProcessedExportFrameID == signalID else {
+                        return
                     }
-                } else {
-                    if let img = snapshot.image {
-                        print("[MetalSceneView] 📸 Notification posted: FrameCaptured (frameSignal: \(parent.exportFrameSignal), size: \(img.size))")
-                        NotificationCenter.default.post(name: NSNotification.Name("FrameCaptured"), object: img)
+
+                    let snapshot = renderer.renderSnapshot(
+                        targetSize: targetSize,
+                        isSpatial: isSpatial,
+                        updateSortPose: false
+                    )
+
+                    if isSpatial {
+                        if let left = snapshot.leftEye, let right = snapshot.rightEye {
+                            print("[MetalSceneView] 📸 Notification posted: SpatialFrameCaptured (frameSignal: \(signalID))")
+                            NotificationCenter.default.post(name: NSNotification.Name("SpatialFrameCaptured"), object: [left, right])
+                        } else {
+                            print("[MetalSceneView] ❌ Spatial snapshot frames are nil")
+                        }
                     } else {
-                        print("[MetalSceneView] ❌ Snapshot image is nil")
+                        if let img = snapshot.image {
+                            print("[MetalSceneView] 📸 Notification posted: FrameCaptured (frameSignal: \(signalID), size: \(img.size))")
+                            NotificationCenter.default.post(name: NSNotification.Name("FrameCaptured"), object: img)
+                        } else {
+                            print("[MetalSceneView] ❌ Snapshot image is nil")
+                        }
                     }
                 }
             }
@@ -1016,8 +1034,8 @@ struct MetalSceneView: NSViewRepresentable {
         updateRendererProperties(renderer)
         renderer.onFPSUpdate = onFPSUpdate
 
-        // Handle external slider changes to camera angles (when user is not mouse-interacting or jumping to a bookmark)
-        if !context.coordinator.isInteracting && !isPlaying && jumpToBookmark == nil {
+        // Handle external slider changes to camera angles (when user is not mouse-interacting, playing, exporting, or jumping to a bookmark)
+        if !context.coordinator.isInteracting && !isPlaying && !isExportingVideo && jumpToBookmark == nil {
             let thetaDiff = abs(context.coordinator.lastSyncedTheta - cameraTheta)
             let phiDiff = abs(context.coordinator.lastSyncedPhi - cameraPhi)
             context.coordinator.lastSyncedSwingPivot = swingPivot
@@ -1054,10 +1072,13 @@ struct MetalSceneView: NSViewRepresentable {
         // Handle video export frame signal
         if isExportingVideo && !context.coordinator.wasExportingVideo {
             context.coordinator.wasExportingVideo = true
+            context.coordinator.exportGeneration &+= 1
             context.coordinator.lastProcessedExportFrameID = -1
             print("[MetalSceneView] 🎬 Video export started! Reset lastProcessedExportFrameID to -1 (exportFrameSignal=\(exportFrameSignal))")
         } else if !isExportingVideo && context.coordinator.wasExportingVideo {
             context.coordinator.wasExportingVideo = false
+            context.coordinator.exportGeneration &+= 1
+            view.needsDisplay = true
             print("[MetalSceneView] ⏹ Video export stopped")
         }
 
@@ -1254,8 +1275,8 @@ struct MetalSceneView: NSViewRepresentable {
             }
         }
 
-        // Handle bookmark selection change (when not playing and jumpToBookmark is not active)
-        if !isPlaying, jumpToBookmark == nil, let selId = selectedBookmarkId, selId != context.coordinator.lastSelectedBookmarkId {
+        // Handle bookmark selection change (when not playing, exporting, or jumping to a bookmark)
+        if !isPlaying, !isExportingVideo, jumpToBookmark == nil, let selId = selectedBookmarkId, selId != context.coordinator.lastSelectedBookmarkId {
             context.coordinator.lastSelectedBookmarkId = selId
             if let targetBookmark = bookmarks.first(where: { $0.id == selId }) {
                 renderer.applyBookmark(targetBookmark)
@@ -1312,7 +1333,7 @@ struct MetalSceneView: NSViewRepresentable {
                     AppSettings.shared.isModelLoading = false
                 }
             }
-            if !isPlaying {
+            if !isPlaying && !isExportingVideo {
                 view.needsDisplay = true
             }
         }
@@ -1442,13 +1463,9 @@ struct MetalSceneView: NSViewRepresentable {
 
     private func updateRendererProperties(_ renderer: MetalSceneRenderer?) {
         guard let renderer else { return }
+        renderer.isExportingVideo = isExportingVideo
         renderer.displayMode = MetalDisplayMode(rawValue: stereoMode) ?? .sbs
         renderer.swapEyes = isSwapped
-        renderer.fovy = Angle(degrees: fov)
-        renderer.roll = Float(roll)
-        // SplatStereo parameters directly matching WebGL (Three.js StereoCamera2)
-        renderer.focus = Float(focus)
-        renderer.depth = Float(depth)
         renderer.stereoBorderSize = Float(stereoBorderSize)
         renderer.stereoBorderColor = stereoBorderColor
         renderer.dfwMode = dfwMode
@@ -1461,26 +1478,8 @@ struct MetalSceneView: NSViewRepresentable {
         renderer.backgroundColorBottom = backgroundColorBottom
         renderer.bgMode = bgMode
 
-        if !isPlaying {
-            renderer.brightness = Float(brightness)
-            renderer.contrast = Float(contrast)
-            renderer.restoreBlackPoint = Float(restoreBlackPoint)
-            renderer.lightingEnabled = lightingEnabled
-            renderer.lightAzimuth = lightAzimuth
-            renderer.lightElevation = lightElevation
-            renderer.lightIntensity = lightIntensity
-            renderer.ambientIntensity = ambientIntensity
-            renderer.shadowContrast = shadowContrast
-        }
-
         // Swing Pivot
         renderer.swingPivot = Float(swingPivot)
-
-        // Model offset & scale
-        renderer.modelOffsetX = Float(modelOffsetX)
-        renderer.modelOffsetY = Float(modelOffsetY)
-        renderer.modelOffsetZ = Float(modelOffsetZ)
-        renderer.modelScale = Float(modelScale)
 
         // Animation state
         renderer.bookmarks = bookmarks
@@ -1490,8 +1489,32 @@ struct MetalSceneView: NSViewRepresentable {
         renderer.isPlaying = isPlaying
         renderer.playbackSpeed = playbackSpeed
 
-        if let cameraPose {
-            renderer.applyCameraPose(cameraPose)
+        // Do not overwrite per-frame animation/export parameters from static UI bindings while playing or exporting video
+        if !isPlaying && !isExportingVideo {
+            renderer.fovy = Angle(degrees: fov)
+            renderer.roll = Float(roll)
+            // SplatStereo parameters directly matching WebGL (Three.js StereoCamera2)
+            renderer.focus = Float(focus)
+            renderer.depth = Float(depth)
+            renderer.brightness = Float(brightness)
+            renderer.contrast = Float(contrast)
+            renderer.restoreBlackPoint = Float(restoreBlackPoint)
+            renderer.lightingEnabled = lightingEnabled
+            renderer.lightAzimuth = lightAzimuth
+            renderer.lightElevation = lightElevation
+            renderer.lightIntensity = lightIntensity
+            renderer.ambientIntensity = ambientIntensity
+            renderer.shadowContrast = shadowContrast
+
+            // Model offset & scale
+            renderer.modelOffsetX = Float(modelOffsetX)
+            renderer.modelOffsetY = Float(modelOffsetY)
+            renderer.modelOffsetZ = Float(modelOffsetZ)
+            renderer.modelScale = Float(modelScale)
+
+            if let cameraPose {
+                renderer.applyCameraPose(cameraPose)
+            }
         }
     }
 }
