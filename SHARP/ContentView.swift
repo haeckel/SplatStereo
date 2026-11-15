@@ -8109,6 +8109,7 @@ extension ContentView {
                     fov: $settings.fov,
                     depth: $settings.depth,
                     isSwapped: settings.isSwapped,
+                    isHalfSBS: settings.isHalfSBS,
                     roll: settings.roll,
                     cameraX: $cameraX,
                     cameraY: $cameraY,

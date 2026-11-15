@@ -1,10 +1,10 @@
 {
-  "latest_version": "2.1.3",
-  "release_date": "2026/11/14",
+  "latest_version": "2.1.4",
+  "release_date": "2026/11/15",
   "download_url": "https://splatstereo.p-media.jp/SplatStereo.dmg",
   "changelog": {
-    "ja": "【SplatStereo 2.1.3 アップデート】\n• Metal 動画書き出しのちらつき・フレーム前後飛びを完全解消: 書き出し専用パスで毎フレームの深度ソート完了（poseGeneration）を厳密待機し、プレビュー描画やUI更新の競合を完全遮断。近接撮影時の前後飛び抑制（forward投影ソート）およびHDR色出力クランプも導入。\n• 11+11+10bit 3-Pass LSD Radix Sort 実装による超高速ソート: O(N log N) から O(N) へ刷新し、100万超スプラットのソートを約12倍高速化。\n• 5タブ構成 Studio インスペクター（⌘1〜⌘5）＆ 全KF一括適用: スコープバナーと単一キーフレーム編集時の「全KF適用」ボタンで、構図・立体演出・色調の統一を効率化。\n• シリーズ共通基盤（StereoStudioCore）＆ 3アプリ連携: ⌘⌥C/⌘⌥V での設定コピペ、RGB+D PNG（*_rgbd.png）ドロップ時の左眼画像抽出、アップデータUX改善に対応。",
-    "en": "[SplatStereo 2.1.3 Update]\n• Flicker-Free Metal Video Export: Synchronized per-frame depth sorting (poseGeneration) with dedicated export guards preventing preview redraw interference, close-up sort stabilization (forward projection sort), and [0, 1] color output clamping.\n• 12x Faster O(N) 3-Pass LSD Radix Sort: Replaced O(N log N) sorting with an 11+11+10-bit 3-pass LSD Radix Sort for massive speedups on million-splat scenes.\n• Unified 5-Tab Studio Inspector (⌘1–⌘5) & Apply to All KF: Added scope banners and batch-apply buttons for framing, stereo depth, and color grading.\n• Shared StereoStudioCore & Cross-App Workflow: Integrated preset clipboard (⌘⌥C / ⌘⌥V), RGB+D PNG (*_rgbd.png) left-eye color extraction, and enhanced updater UX."
+    "ja": "【SplatStereo 2.1.4 アップデート】\n• Metal SBS（Side-by-Side）描画を完全 2-pass 分離パイプラインへ刷新: 従来の Vertex Amplification + copyComposite 同時描画を廃止し、左右独立テクスチャ描画 + 専用 sbsComposite 合成へ統合。一部 Apple Silicon 環境で発生していた片目コピー表示不具合を構造的に解消し、プレビュー・静止画・動画書き出し全経路で正確な左右分離描画と swapEyes 制御を実現。\n• Half SBS（HSBS）プロジェクション & 書き出しアスペクト整合: isHalfSBS をレンダラーへリアルタイム同期し、横 1/2 スクイーズ前提の正しい単眼アスペクト比で描画・保存・Spatial Photo 出力を実行。\n• SBS 右半面クリック時のピボット深度サンプリング改善: samplePivotAt で右眼専用デプステクスチャ（rightEyeDepthTexture）を直接参照し、3D 操作ピボット精度を向上。",
+    "en": "[SplatStereo 2.1.4 Update]\n• Full 2-Pass Independent Metal SBS Pipeline: Replaced single-pass Vertex Amplification + copyComposite SBS rendering with independent left/right eye texture rendering and a dedicated sbsComposite compute kernel, eliminating one-eye duplication issues across live preview, still image save, and video export with unified swapEyes handling.\n• Half SBS (HSBS) Projection & Export Aspect Synchronization: Synchronizes isHalfSBS in real time to MetalSceneRenderer for accurate per-eye aspect ratios across Half SBS rendering, custom-resolution saves, and Spatial Photo exports.\n• SBS Right-Half Pivot Depth Sampling Precision: Updated samplePivotAt to read directly from rightEyeDepthTexture when clicking the right half of an SBS view."
   },
   "minimum_supported_version": "1.0.0"
 }

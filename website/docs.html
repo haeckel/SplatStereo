@@ -64,7 +64,7 @@
 
         <main class="docs-content">
             <div class="lang-section" id="docs-ja">
-                <div class="lang-switch-info">日本語マニュアル / Japanese Manual [現在開発中] (v2.1.3)</div>
+                <div class="lang-switch-info">日本語マニュアル / Japanese Manual [現在開発中] (v2.1.4)</div>
                 
                 <!-- 1. イントロダクション -->
                 <section id="intro-ja">
@@ -79,7 +79,13 @@
                         <p>Appleの研究チームが開発した最新のCoreMLモデル「SHARP」および、急斜面のひび割れを防ぐ次世代モデル「InfiniSplat v1」に対応。本アプリにはAIモデル自体は同梱されておらず、ユーザー自身でダウンロードしてご利用いただく「Bring Your Own Model (BYOM)」方式を採用しています。用途に応じて「高速標準 (SHARP)」と「高品位 (InfiniSplat)」を自由に切り替えてご利用いただけます。</p>
                     </div>
                     <div class="highlight-box" style="margin-top: 15px; border-left: 4px solid #9b59b6;">
-                        <strong>■ 最新バージョン (v2.1.3) の新機能・強化ポイント - Metal 動画書き出し完全安定化・高速化 ＆ 5タブ Studio 基盤統合</strong>
+                        <strong>■ 最新バージョン (v2.1.4) の新機能・強化ポイント - Metal SBS 完全 2-pass 分離描画、Half SBS アスペクト整合 ＆ ピボット深度精度向上</strong>
+                        <p>・<strong>Metal SBS（Side-by-Side）描画の完全 2-pass 分離パイプライン化</strong>: 従来の Vertex Amplification + <code>copyComposite</code> による同時描画を廃止し、他のステレオモードと同一の独立 2-pass 描画（左眼 <code>leftEyeColorTexture</code> / 右眼 <code>rightEyeColorTexture</code> ＋ 各眼専用デプステクスチャ）および専用の <code>sbsComposite</code> Compute 合成パイプラインへ移行しました。一部の Apple Silicon 環境で報告されていた「片目コピー表示（左右どちらかの画像が2つ並ぶ）」不具合を構造的に根絶し、ライブプレビュー・静止画保存・動画書き出しの全経路で完全な左右分離描画と統一された <code>swapEyes</code> 制御を実現しています。<br>
+                        ・<strong>Half SBS（HSBS）プロジェクション ＆ 書き出しアスペクト整合</strong>: <code>isHalfSBS</code> 設定を <code>MetalSceneRenderer</code> へリアルタイム同期し、Half SBS 時に横 1/2 スクイーズ前提の正しい単眼アスペクト比で描画・合成するよう改善。カスタム解像度保存・Spatial Photo 出力時の単眼アスペクト計算も連動して最適化しています。<br>
+                        ・<strong>SBS 右半面クリック時のピボット深度サンプリング改善</strong>: <code>samplePivotAt</code> にて SBS 表示中の右半面クリック時に右眼専用デプステクスチャ（<code>rightEyeDepthTexture</code>）を直接参照するよう改善し、3D 操作ピボット設定の精度を向上させました。</p>
+                    </div>
+                    <div class="highlight-box" style="margin-top: 15px;">
+                        <strong>■ v2.1.3 アップデート内容 - Metal 動画書き出し完全安定化・高速化 ＆ 5タブ Studio 基盤統合</strong>
                         <p>・<strong>Metal 動画書き出しのちらつき・フレーム前後飛びを完全解消</strong>: 書き出し専用ガード（<code>isExportingVideo</code>）と世代管理付き深度ソート待機（<code>prepareExportSort</code> / <code>poseGeneration</code>）を導入し、毎フレームの深度ソート完了後にのみオフライン描画を実行。プレビュー描画やUI更新との競合を遮断し、極めて滑らかで破綻のない動画書き出しを実現しました。<br>
                         ・<strong>近接ショット安定化 ＆ 色出力クランプ</strong>: カメラ前方投影ソート（<code>sortByDistance = false</code>）の採用により被写体へ極端に接近するショットでもスプラットの前後入れ替わりを抑制し、頂点シェーダーで sRGB 色出力を <code>[0.0, 1.0]</code> にクランプして HDR 加算によるちらつきを防止しました。<br>
                         ・<strong>3-Pass LSD Radix Sort によるソート最大約12倍高速化</strong>: 11+11+10 bit 構成の O(N) Radix Sort を実装し、100万点超モデルでの深度ソート時間を劇的に短縮（約 181ms → 約 15ms）しました。<br>

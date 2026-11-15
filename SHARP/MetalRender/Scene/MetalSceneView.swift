@@ -171,6 +171,7 @@ struct MetalSceneView: NSViewRepresentable {
     @Binding var fov: Double
     @Binding var depth: Double
     var isSwapped: Bool
+    var isHalfSBS: Bool = false
     var roll: Double
     @Binding var cameraX: Double
     @Binding var cameraY: Double
@@ -252,6 +253,7 @@ struct MetalSceneView: NSViewRepresentable {
          fov: Binding<Double>,
          depth: Binding<Double> = .constant(12.0),
          isSwapped: Bool,
+         isHalfSBS: Bool = false,
          roll: Double = 0.0,
          cameraX: Binding<Double> = .constant(0.0),
          cameraY: Binding<Double> = .constant(0.1),
@@ -329,6 +331,7 @@ struct MetalSceneView: NSViewRepresentable {
         self._fov = fov
         self._depth = depth
         self.isSwapped = isSwapped
+        self.isHalfSBS = isHalfSBS
         self.roll = roll
         self._cameraX = cameraX
         self._cameraY = cameraY
@@ -661,7 +664,7 @@ struct MetalSceneView: NSViewRepresentable {
                 sbsHeight = 2160
             } else if selectedRes == "custom" {
                 maxDimension = CGFloat(parent.customExportImageLongSide)
-                let oneEyeAspect = aspect / 2.0
+                let oneEyeAspect = parent.isHalfSBS ? aspect : (aspect / 2.0)
                 sbsHeight = (oneEyeAspect >= 1.0) ? round(maxDimension / oneEyeAspect) : maxDimension
             } else {
                 maxDimension = 1920
@@ -707,7 +710,7 @@ struct MetalSceneView: NSViewRepresentable {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
                     if formatIndex == 4 {
                         // Spatial Photo (HEIC)
-                        let singleAspect = (parent.stereoMode == 0) ? (aspect / 2.0) : aspect
+                        let singleAspect = (parent.stereoMode == 0 && !parent.isHalfSBS) ? (aspect / 2.0) : aspect
                         let tw: Int
                         let th: Int
                         if singleAspect >= 1.0 {
@@ -1466,6 +1469,7 @@ struct MetalSceneView: NSViewRepresentable {
         renderer.isExportingVideo = isExportingVideo
         renderer.displayMode = MetalDisplayMode(rawValue: stereoMode) ?? .sbs
         renderer.swapEyes = isSwapped
+        renderer.isHalfSBS = isHalfSBS
         renderer.stereoBorderSize = Float(stereoBorderSize)
         renderer.stereoBorderColor = stereoBorderColor
         renderer.dfwMode = dfwMode
@@ -1530,6 +1534,7 @@ struct MetalSceneContainerView: View {
     @Binding var fov: Double
     @Binding var depth: Double
     var isSwapped: Bool
+    var isHalfSBS: Bool = false
     var roll: Double
     @Binding var cameraX: Double
     @Binding var cameraY: Double
@@ -1613,6 +1618,7 @@ struct MetalSceneContainerView: View {
          fov: Binding<Double>,
          depth: Binding<Double> = .constant(12.0),
          isSwapped: Bool,
+         isHalfSBS: Bool = false,
          roll: Double = 0.0,
          cameraX: Binding<Double> = .constant(0.0),
          cameraY: Binding<Double> = .constant(0.1),
@@ -1688,6 +1694,7 @@ struct MetalSceneContainerView: View {
         self._fov = fov
         self._depth = depth
         self.isSwapped = isSwapped
+        self.isHalfSBS = isHalfSBS
         self.roll = roll
         self._cameraX = cameraX
         self._cameraY = cameraY
@@ -1768,6 +1775,7 @@ struct MetalSceneContainerView: View {
                 fov: $fov,
                 depth: $depth,
                 isSwapped: isSwapped,
+                isHalfSBS: isHalfSBS,
                 roll: roll,
                 cameraX: $cameraX,
                 cameraY: $cameraY,

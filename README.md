@@ -1,6 +1,6 @@
 # SplatStereo 🌌
 
-[![Version](https://img.shields.io/badge/version-2.1.3-brightgreen.svg)](https://github.com/haeckel/MotionSplat)
+[![Version](https://img.shields.io/badge/version-2.1.4-brightgreen.svg)](https://github.com/haeckel/MotionSplat)
 [![Status](https://img.shields.io/badge/status-Active%20Development-orange.svg)](#development-status)
 [![Platform](https://img.shields.io/badge/platform-macOS%2014.0+-lightgrey.svg)](https://apple.co/macos)
 [![Technology](https://img.shields.io/badge/tech-3DGS%20%7C%20Metal%20%7C%20CoreML%20%7C%20SwiftUI-blue.svg)](https://github.com/haeckel/MotionSplat)
@@ -16,6 +16,11 @@ By leveraging Apple's cutting-edge **SHARP** technology, the state-of-the-art **
 ---
 
 ## 🚀 Key Features
+
+### 👀 2-Pass Independent Metal SBS Pipeline, Half SBS Aspect Fix & Pivot Depth Precision (v2.1.4)
+- **True 2-Pass Independent Metal SBS Rendering & `sbsComposite` Pipeline**: Replaced single-pass SBS rendering (via Vertex Amplification + `copyComposite`) with independent 2-pass left/right rendering (`leftEyeColorTexture` / `rightEyeColorTexture` & dedicated depth textures) composited by the new `sbsComposite` compute kernel. Eliminates single-eye duplication issues observed on some Apple Silicon environments across live preview, still image save, and video export, with unified `swapEyes` handling.
+- **Half SBS (HSBS) Projection & Export Aspect Synchronization**: Synchronizes `isHalfSBS` in real time to `MetalSceneRenderer` and aligns per-eye aspect ratio calculations for Half SBS squeezed projection across live rendering, custom-resolution saves, and Spatial Photo exports.
+- **SBS Right-Half Pivot Depth Sampling Fix**: Updated `samplePivotAt` so clicking on the right half of an SBS view directly samples the full-resolution right-eye depth texture (`rightEyeDepthTexture`) for accurate 3D orbit pivot placement.
 
 ### ⚡ Flicker-Free Metal Video Export, 12x Faster Radix Sort & 5-Tab Studio Core (v2.1.3)
 - **Flicker-Free Export Synchronization**: Enforces dedicated video export isolation (`isExportingVideo`) and generation-tracked depth sort synchronization (`prepareExportSort` / `poseGeneration`), ensuring every exported frame renders strictly from its fully sorted pose buffer with zero preview interference.

@@ -64,7 +64,7 @@
 
         <main class="docs-content">
             <div class="lang-section" id="docs-en">
-                <div class="lang-switch-info">English Manual [In Development] (v2.1.3)</div>
+                <div class="lang-switch-info">English Manual [In Development] (v2.1.4)</div>
                 
                 <!-- 1. Introduction -->
                 <section id="intro-en">
@@ -79,7 +79,13 @@
                         <p>Supports both Apple's ultra-fast CoreML model "SHARP" and the state-of-the-art crack-free model "InfiniSplat v1". AI models are not bundled with the application; it utilizes a "Bring Your Own Model" (BYOM) workflow where users download weights on demand. Switch seamlessly between "Fast Standard (SHARP)" and "High-Fidelity (InfiniSplat)" depending on your subject matter.</p>
                     </div>
                     <div class="highlight-box" style="margin-top: 15px; border-left: 4px solid #9b59b6;">
-                        <strong>■ Latest Version (v2.1.3) Update Highlights - Flicker-Free Metal Video Export, 12x Faster Radix Sort &amp; 5-Tab Studio Core</strong>
+                        <strong>■ Latest Version (v2.1.4) Update Highlights - Full 2-Pass Metal SBS Pipeline, Half SBS Aspect Sync &amp; Pivot Depth Precision</strong>
+                        <p>・<strong>Full 2-Pass Independent Metal SBS Rendering Pipeline</strong>: Replaced single-pass SBS rendering (Vertex Amplification + <code>copyComposite</code>) with independent 2-pass left/right eye rendering into dedicated color and depth textures (<code>leftEyeColorTexture</code> / <code>rightEyeColorTexture</code>) composited by the new <code>sbsComposite</code> compute kernel. Structurally eliminates the bug reported on some Apple Silicon environments where SBS displayed two copies of one eye across live preview, still image save, and video export, with unified <code>swapEyes</code> handling.<br>
+                        ・<strong>Half SBS (HSBS) Projection &amp; Export Aspect Synchronization</strong>: Synchronizes <code>isHalfSBS</code> in real time to <code>MetalSceneRenderer</code> so squeezed Half SBS renders and exports with the exact per-eye aspect ratio across live preview, custom-resolution save, and Spatial Photo export.<br>
+                        ・<strong>SBS Right-Half Pivot Depth Sampling Precision</strong>: Updated <code>samplePivotAt</code> so clicking the right half of an SBS view directly samples <code>rightEyeDepthTexture</code> for accurate 3D orbit pivot placement.</p>
+                    </div>
+                    <div class="highlight-box" style="margin-top: 15px;">
+                        <strong>■ v2.1.3 Update Highlights - Flicker-Free Metal Video Export, 12x Faster Radix Sort &amp; 5-Tab Studio Core</strong>
                         <p>・<strong>Flicker-Free Metal Video Export Synchronization</strong>: Added a dedicated export guard (<code>isExportingVideo</code>) and strict generation-tracked depth sort waiting (<code>prepareExportSort</code> / <code>poseGeneration</code>) so each frame renders only after its exact pose sort finishes, completely preventing preview redraw interference and temporal flickering.<br>
                         ・<strong>Close-Up Depth Stability &amp; HDR Output Clamping</strong>: Enabled forward projection depth sorting (<code>sortByDistance = false</code>) for rock-solid splat ordering during extreme close-ups, and clamped vertex shader sRGB color outputs to <code>[0.0, 1.0]</code> to eliminate high-intensity blend flashes.<br>
                         ・<strong>12x Faster O(N) 3-Pass LSD Radix Sort</strong>: Replaced O(N log N) sorting with an 11+11+10-bit 3-pass LSD Radix Sort, accelerating 1.18M-splat sorting from ~181 ms to ~15 ms.<br>

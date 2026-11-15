@@ -1,4 +1,4 @@
-# SplatStereo (SHARP) ソフトウェア製品仕様書 (v2.1.3)
+# SplatStereo (SHARP) ソフトウェア製品仕様書 (v2.1.4)
 
 ---
 
@@ -39,6 +39,10 @@ Apple Silicon (Mシリーズ) に最適化されており、SwiftUI によるネ
     - 動画書き出し中は `isExportingVideo` ガードにより通常プレビュー描画（`drawInternal` / 再描画ハンドラ）と SwiftUI 状態更新の割り込みを完全遮断。
     - 書き出し専用パス `prepareExportSort(poseGeneration)` で毎フレームの非同期深度ソート完了（timeout 1.0s）を厳密に待機した上で `renderSnapshot(updateSortPose: false)` を実行し、フレーム間の前後飛び・ちらつきを完全解消。
     - `Constants.sortByDistance = false`（カメラ前方投影軸ソート）により近接クローズアップでのガウシアン逆転を防止し、`SplatProcessing.metal` で sRGB 出力を `[0.0h, 1.0h]` にクランプして高輝度加算ブレンドによるカラーフラッシュを抑止。
+  - **完全 2-pass 分離 Metal SBS パイプライン & Half SBS アスペクト整合 [v2.1.4]**:
+    - Side-by-Side 描画を従来の 1 テクスチャ同時描画（Vertex Amplification + `copyComposite`）から、他ステレオ方式と同一の独立 2-pass 描画（`leftEyeColorTexture` / `rightEyeColorTexture` ＆専用各眼デプステクスチャ）＋ 専用 `sbsComposite` Compute カーネル合成へ統合。一部 Apple Silicon 環境における片目コピー表示不具合を根絶し、ライブプレビュー・静止画・動画書き出し全経路で完全な左右分離と統一された `swapEyes` 制御（DFW 左右枠連動を含む）を実現。
+    - `isHalfSBS` を `MetalSceneRenderer` へリアルタイム同期し、Half SBS 時の水平 1/2 スクイーズ前提の単眼アスペクト比描画・カスタム解像度保存・Spatial Photo 出力を整合。
+    - `samplePivotAt` において SBS 右半面クリック時は右眼専用デプステクスチャ（`rightEyeDepthTexture`）を直接参照するよう改善。
 - **設定統合**:
   - メニュー「設定... (⌘,)」の一般タブ内に「Metal レンダラーを使用 (高画質ネイティブ)」チェックボックスを配置し、標準で Metal を有効化（従来の WebGL レンダラーへのフォールバックも維持）。
 
@@ -316,7 +320,7 @@ SplatStereo プロジェクトは、人間が読める JSON 形式で保存さ�
 ├── background.png                   # ビルド用背景画像
 │
 ├── /docs                            # 開発ドキュメントおよび技術調査レポート
-│   ├── specification.md             # 本製品仕様書 (v2.1.3)
+│   ├── specification.md             # 本製品仕様書 (v2.1.4)
 │   ├── manual_ja.md                 # アプリケーション操作マニュアル（日本語）
 │   └── ...                          # 各種調査技術レポート等
 │

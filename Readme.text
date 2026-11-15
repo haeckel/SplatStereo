@@ -4,6 +4,29 @@ SplatStereo は現在も継続的に開発中のアプリケーションです�
 
 ==================================================
 
+SplatStereo v2.1.4 リリースノート / Release Notes (2026.11.15)
+
+【v2.1.4 新機能・改善点】
+1. Metal SBS（Side-by-Side）描画の完全2-pass分離パイプライン化:
+   - 従来の Vertex Amplification + copyComposite による同時描画を廃止し、他のステレオモードと同一の独立2-pass描画（左眼・右眼それぞれの専用テクスチャへ独立レンダリング）＋ 専用 `sbsComposite` Compute合成パイプラインへ移行しました。
+   - 一部の Apple Silicon 環境で報告されていた SBS モード時の「片目コピー表示（左右どちらかの画像が2つ並ぶ）」不具合を構造的に解消し、ライブプレビュー・静止画保存・動画書き出しの全経路で完全な左右分離描画と正しい `swapEyes` 反転制御を実現しています。
+2. Half SBS（HSBS）プロジェクションと書き出しアスペクト整合:
+   - `isHalfSBS` 設定を `MetalSceneRenderer` へリアルタイム同期し、Half SBS 時に横 1/2 スクイーズ前提の正しい単眼アスペクト比で描画・合成するよう改善しました。
+   - カスタム解像度保存・Spatial Photo 出力時の単眼アスペクト計算も連動して最適化しています。
+3. SBS 右半面クリック時のピボット深度サンプリング改善:
+   - SBS 表示中に右半面をクリックした際、右眼専用の高精度デプステクスチャ（`rightEyeDepthTexture`）を直接参照してピボット深度を取得するよう改善しました。
+
+[v2.1.4 New Features & Improvements]
+1. Full 2-Pass Independent Metal SBS Rendering Pipeline:
+   - Replaced single-pass SBS rendering (Vertex Amplification + copyComposite) with independent 2-pass left/right eye rendering into dedicated eye textures and the new `sbsComposite` compute pipeline.
+   - Structurally eliminates the bug reported on some Apple Silicon environments where SBS displayed two copies of one eye across live preview, image export, and video export, with unified `swapEyes` handling.
+2. Half SBS (HSBS) Projection & Export Aspect Synchronization:
+   - Real-time synchronization of `isHalfSBS` to `MetalSceneRenderer` so squeezed Half SBS renders and exports with the exact per-eye aspect ratio across live preview, custom-resolution save, and Spatial Photo export.
+3. SBS Right-Half Pivot Depth Sampling Precision:
+   - Updated `samplePivotAt` so clicking on the right half of an SBS view directly samples `rightEyeDepthTexture` for accurate 3D orbit pivot placement.
+
+==================================================
+
 SplatStereo v2.1.3 リリースノート / Release Notes (2026.11.14)
 
 【v2.1.3 新機能・改善点】
