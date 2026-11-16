@@ -102,6 +102,8 @@ class AppSettings: ObservableObject, StereoErgonomicsSettings, StudioPresetCoreS
     @Published var releaseAIModelsAfterGeneration: Bool = UserDefaults.standard.object(forKey: "releaseAIModelsAfterGeneration") as? Bool ?? true {
         didSet { UserDefaults.standard.set(releaseAIModelsAfterGeneration, forKey: "releaseAIModelsAfterGeneration") }
     }
+    /// true: 画像から生成したプロジェクト (.ssplat) 保存時に元画像データを内部に同梱する
+    @AppStorage("embedSourceImageInProject") var embedSourceImageInProject: Bool = true
     
     @Published var useLargeTextMode: Bool = UserDefaults.standard.bool(forKey: "useLargeTextMode") {
         didSet {

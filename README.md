@@ -1,6 +1,6 @@
 # SplatStereo 🌌
 
-[![Version](https://img.shields.io/badge/version-2.1.4-brightgreen.svg)](https://github.com/haeckel/MotionSplat)
+[![Version](https://img.shields.io/badge/version-2.1.5-brightgreen.svg)](https://github.com/haeckel/MotionSplat)
 [![Status](https://img.shields.io/badge/status-Active%20Development-orange.svg)](#development-status)
 [![Platform](https://img.shields.io/badge/platform-macOS%2014.0+-lightgrey.svg)](https://apple.co/macos)
 [![Technology](https://img.shields.io/badge/tech-3DGS%20%7C%20Metal%20%7C%20CoreML%20%7C%20SwiftUI-blue.svg)](https://github.com/haeckel/MotionSplat)

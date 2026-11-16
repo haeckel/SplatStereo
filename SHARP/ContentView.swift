@@ -326,12 +326,15 @@ struct ProjectData: Codable {
     let isLoopSequence: Bool
     let exportFrameDrop: Int
     let useFrameDrop: Bool
+    let sourceImageData: Data?
+    let sourceImageFileName: String?
 
     enum CodingKeys: String, CodingKey {
         case plyPath, bookmarks, settings, exportPreset, exportDuration, exportRepeats, isSmoothTransition, isPlayContinuously, isLoopSequence, exportFrameDrop, useFrameDrop
+        case sourceImageData, sourceImageFileName
     }
 
-    init(plyPath: String?, bookmarks: [Bookmark], settings: ProjectSettings, exportPreset: String, exportDuration: Double, exportRepeats: Int, isSmoothTransition: Bool, isPlayContinuously: Bool, isLoopSequence: Bool, exportFrameDrop: Int, useFrameDrop: Bool) {
+    init(plyPath: String?, bookmarks: [Bookmark], settings: ProjectSettings, exportPreset: String, exportDuration: Double, exportRepeats: Int, isSmoothTransition: Bool, isPlayContinuously: Bool, isLoopSequence: Bool, exportFrameDrop: Int, useFrameDrop: Bool, sourceImageData: Data? = nil, sourceImageFileName: String? = nil) {
         self.plyPath = plyPath
         self.bookmarks = bookmarks
         self.settings = settings
@@ -343,6 +346,8 @@ struct ProjectData: Codable {
         self.isLoopSequence = isLoopSequence
         self.exportFrameDrop = exportFrameDrop
         self.useFrameDrop = useFrameDrop
+        self.sourceImageData = sourceImageData
+        self.sourceImageFileName = sourceImageFileName
     }
 
     init(from decoder: Decoder) throws {
@@ -365,6 +370,8 @@ struct ProjectData: Codable {
         isLoopSequence = try container.decodeIfPresent(Bool.self, forKey: .isLoopSequence) ?? true
         exportFrameDrop = try container.decodeIfPresent(Int.self, forKey: .exportFrameDrop) ?? 60
         useFrameDrop = try container.decodeIfPresent(Bool.self, forKey: .useFrameDrop) ?? false
+        sourceImageData = try container.decodeIfPresent(Data.self, forKey: .sourceImageData)
+        sourceImageFileName = try container.decodeIfPresent(String.self, forKey: .sourceImageFileName)
     }
 }
 
@@ -378,6 +385,10 @@ struct ContentView: View {
     
     @State fileprivate var outputPLYURL: URL?
     @State fileprivate var missingPLYPath: String?
+    @State fileprivate var sourceImageURL: URL? = nil
+    @State fileprivate var restoredSourceImageData: Data? = nil
+    @State fileprivate var restoredSourceImageFileName: String? = nil
+    @State fileprivate var isRegeneratingMissingModel: Bool = false
     @State fileprivate var errorMessage: String?
     @State fileprivate var isAutoCapturingInitialKeyframe = false
     
@@ -2654,6 +2665,30 @@ struct ContentView: View {
             }
             .buttonStyle(.plain)
             .onHover { isHoveringRelinkLarge = $0 }
+
+            if restoredSourceImageData != nil {
+                Button(action: regenerateFromEmbeddedImage) {
+                    HStack(spacing: 10) {
+                        Image(systemName: "sparkles")
+                            .font(.headline)
+                        Text(String(localized: "regenerate_from_embedded_image_button", defaultValue: "同梱の元画像から 3DGS を再生成"))
+                            .font(.system(.headline, design: .rounded).bold())
+                    }
+                    .padding(.horizontal, 32)
+                    .padding(.vertical, 14)
+                    .background(
+                        LinearGradient(
+                            colors: [.palestineGreen, .teal],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .foregroundColor(.white)
+                    .cornerRadius(16)
+                    .shadow(color: .palestineGreen.opacity(0.35), radius: 16, x: 0, y: 8)
+                }
+                .buttonStyle(.plain)
+            }
             
             Button(action: { handleUnsavedChanges(before: .new) }) {
                 Text(String(localized: "relink_reset_to_new_text", defaultValue: "新しいプロジェクトとしてリセット"))
@@ -3456,6 +3491,10 @@ struct ContentView: View {
             settings.isModelLoaded = false
             settings.currentProjectPath = nil
             missingPLYPath = nil
+            sourceImageURL = nil
+            restoredSourceImageData = nil
+            restoredSourceImageFileName = nil
+            isRegeneratingMissingModel = false
         }
         
         DispatchQueue.main.async {
@@ -3479,6 +3518,22 @@ struct ContentView: View {
         }
     }
     
+    private func makeEmbedSourceImageAccessoryView() -> NSView? {
+        guard sourceImageURL != nil || restoredSourceImageData != nil else { return nil }
+        let view = HStack {
+            Toggle(
+                String(localized: "embed_source_image_label", defaultValue: "プロジェクトファイルに元画像を同梱"),
+                isOn: $settings.embedSourceImageInProject
+            )
+            .toggleStyle(.checkbox)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        let hosting = NSHostingView(rootView: view)
+        hosting.frame = NSRect(origin: .zero, size: hosting.fittingSize)
+        return hosting
+    }
+
     fileprivate func saveProjectAs() {
         guard let outputPLYURL = outputPLYURL else { return }
         
@@ -3486,6 +3541,7 @@ struct ContentView: View {
         savePanel.allowedContentTypes = [UTType(exportedAs: "com.okano.splatstereo.project")]
         let baseName = settings.currentProjectURL?.deletingPathExtension().lastPathComponent ?? outputPLYURL.deletingPathExtension().lastPathComponent
         savePanel.nameFieldStringValue = baseName + ".ssplat"
+        savePanel.accessoryView = makeEmbedSourceImageAccessoryView()
         
         if savePanel.runModal() == .OK, let url = savePanel.url {
             saveProjectData(to: url)
@@ -3499,6 +3555,7 @@ struct ContentView: View {
         savePanel.allowedContentTypes = [UTType(exportedAs: "com.okano.splatstereo.project")]
         let baseName = (settings.currentProjectURL?.deletingPathExtension().lastPathComponent ?? outputPLYURL.deletingPathExtension().lastPathComponent) + "_copy"
         savePanel.nameFieldStringValue = baseName + ".ssplat"
+        savePanel.accessoryView = makeEmbedSourceImageAccessoryView()
         
         if savePanel.runModal() == .OK, let url = savePanel.url {
             saveProjectData(to: url, updateCurrentPath: false)
@@ -3545,6 +3602,18 @@ struct ContentView: View {
             lightIntensity: settings.lightIntensity
         )
         
+        var embeddedSourceData: Data? = nil
+        var embeddedSourceFileName: String? = nil
+        if settings.embedSourceImageInProject {
+            if let srcURL = sourceImageURL, let imgData = try? Data(contentsOf: srcURL) {
+                embeddedSourceData = imgData
+                embeddedSourceFileName = srcURL.lastPathComponent
+            } else if let restoredData = restoredSourceImageData {
+                embeddedSourceData = restoredData
+                embeddedSourceFileName = restoredSourceImageFileName
+            }
+        }
+
         let data = ProjectData(
             plyPath: outputPLYURL.path,
             bookmarks: bookmarks,
@@ -3556,7 +3625,9 @@ struct ContentView: View {
             isPlayContinuously: isPlayContinuously,
             isLoopSequence: isLoopSequence,
             exportFrameDrop: exportFrameDrop,
-            useFrameDrop: useFrameDrop
+            useFrameDrop: useFrameDrop,
+            sourceImageData: embeddedSourceData,
+            sourceImageFileName: embeddedSourceFileName
         )
         
         do {
@@ -3666,6 +3737,11 @@ struct ContentView: View {
             }
             
             // Restore PLY if path is valid
+            sourceImageURL = nil
+            restoredSourceImageData = project.sourceImageData
+            restoredSourceImageFileName = project.sourceImageFileName
+            isRegeneratingMissingModel = false
+
             if let path = project.plyPath {
                 let plyURL = URL(fileURLWithPath: path)
                 if FileManager.default.fileExists(atPath: plyURL.path) {
@@ -3699,7 +3775,25 @@ struct ContentView: View {
         }
     }
     
-    fileprivate func processDroppedURL(_ url: URL, shouldReset: Bool = true) {
+    fileprivate func regenerateFromEmbeddedImage() {
+        guard let embeddedData = restoredSourceImageData else { return }
+        let fileName = (restoredSourceImageFileName?.isEmpty == false ? restoredSourceImageFileName : nil) ?? "restored_source.png"
+        let tempDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("SplatStereo_RestoredSources", isDirectory: true)
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        do {
+            try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+            let restoredURL = tempDir.appendingPathComponent(fileName)
+            try embeddedData.write(to: restoredURL, options: .atomic)
+            self.isRegeneratingMissingModel = true
+            self.droppedImageURL = restoredURL
+            self.isShowingGenerationSheet = true
+        } catch {
+            self.errorMessage = "Failed to restore embedded image: \(error.localizedDescription)"
+        }
+    }
+
+    fileprivate func processDroppedURL(_ url: URL, shouldReset: Bool = true, sourceImageURL: URL? = nil) {
         let ext = url.pathExtension.lowercased()
         let is3DGS = ["ply", "splat", "spz", "ksplat"].contains(ext)
         let isImage = ["png", "jpg", "jpeg", "heic", "webp"].contains(ext)
@@ -3718,7 +3812,12 @@ struct ContentView: View {
                 self.isShowingPLYPreview = true
                 self.settings.isModelLoaded = true
                 if shouldReset {
+                    self.sourceImageURL = sourceImageURL
+                    self.restoredSourceImageData = nil
+                    self.restoredSourceImageFileName = nil
                     self.resetProjectAndSettingsToDefaults(unloadModel: false)
+                } else if let sourceImageURL = sourceImageURL {
+                    self.sourceImageURL = sourceImageURL
                 }
                 self.undoManager?.removeAllActions()
                 self.settings.updateUndoRedoState(from: self.undoManager)
@@ -3775,10 +3874,10 @@ struct AIGenerationSheet: View {
     @State private var isMonochromeDetected: Bool = false
     @State private var outpaintPreviewTask: Task<Void, Never>? = nil
     
-    // Callback to return the generated PLY URL
-    var onCompletion: (URL) -> Void
+    // Callback to return the generated PLY URL and its source image URL
+    var onCompletion: (URL, URL?) -> Void
     
-    init(runner: SHARPModelRunner, inputImageURL: Binding<URL?>, onCompletion: @escaping (URL) -> Void) {
+    init(runner: SHARPModelRunner, inputImageURL: Binding<URL?>, onCompletion: @escaping (URL, URL?) -> Void) {
         self.runner = runner
         self._inputImageURL = inputImageURL
         self.onCompletion = onCompletion
@@ -5062,7 +5161,7 @@ struct AIGenerationSheet: View {
                         }
                         
                         await MainActor.run {
-                            self.onCompletion(outputURL)
+                            self.onCompletion(outputURL, imageURL)
                             self.inferenceTask = nil
                             self.clearOutpaintPreview()
                             self.dismiss()
@@ -5111,7 +5210,7 @@ struct AIGenerationSheet: View {
                         await MainActor.run {
                             // 3DGS生成・保存完了直後にAIモデルを即座に解放
                             self.runner.releaseModelsIfConfigured()
-                            self.onCompletion(outputURL)
+                            self.onCompletion(outputURL, imageURL)
                             self.inferenceTask = nil
                             self.clearOutpaintPreview()
                             self.dismiss()
@@ -5181,10 +5280,16 @@ extension View {
         self
             .sheet(isPresented: parent.$isShowingGenerationSheet, onDismiss: {
                 parent.$droppedImageURL.wrappedValue = nil
+                parent.$isRegeneratingMissingModel.wrappedValue = false
                 parent.runner.releaseModelsIfConfigured()
             }) {
-                AIGenerationSheet(runner: parent.runner, inputImageURL: parent.$droppedImageURL) { url in
-                    parent.processDroppedURL(url, shouldReset: true)
+                AIGenerationSheet(runner: parent.runner, inputImageURL: parent.$droppedImageURL) { url, sourceURL in
+                    let shouldReset = !parent.isRegeneratingMissingModel
+                    parent.isRegeneratingMissingModel = false
+                    parent.processDroppedURL(url, shouldReset: shouldReset, sourceImageURL: sourceURL)
+                    if !shouldReset {
+                        parent.settings.isDirty = true
+                    }
                 }
             }
             .sheet(isPresented: parent.$isShowingBatchSheet) {

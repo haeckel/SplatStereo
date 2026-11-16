@@ -707,6 +707,18 @@ struct AppSettingsView: View {
                             .foregroundColor(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+
+                    Divider()
+                        .padding(.vertical, 4)
+
+                    Toggle(String(localized: "embed_source_image_label", defaultValue: "プロジェクトファイルに元画像を同梱"), isOn: $settings.embedSourceImageInProject)
+                        .font(.system(.headline, design: .rounded))
+                        .tint(.palestineGreen)
+
+                    Text(String(localized: "embed_source_image_description_splat", defaultValue: "画像から 3DGS を生成したプロジェクト (.ssplat) を保存する際、元画像データを内部にコピーして保存します。元の .ply ファイルが見つからない場合でも、同梱された元画像から再生成できます。（外部の .ply を直接開いた場合は同梱されません）"))
+                        .font(.system(.subheadline, design: .rounded))
+                        .foregroundColor(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(20)
             }

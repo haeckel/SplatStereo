@@ -1,10 +1,10 @@
 {
-  "latest_version": "2.1.4",
-  "release_date": "2026/11/15",
+  "latest_version": "2.1.5",
+  "release_date": "2026/11/16",
   "download_url": "https://splatstereo.p-media.jp/SplatStereo.dmg",
   "changelog": {
-    "ja": "【SplatStereo 2.1.4 アップデート】\n• Metal SBS（Side-by-Side）描画を完全 2-pass 分離パイプラインへ刷新: 従来の Vertex Amplification + copyComposite 同時描画を廃止し、左右独立テクスチャ描画 + 専用 sbsComposite 合成へ統合。一部 Apple Silicon 環境で発生していた片目コピー表示不具合を構造的に解消し、プレビュー・静止画・動画書き出し全経路で正確な左右分離描画と swapEyes 制御を実現。\n• Half SBS（HSBS）プロジェクション & 書き出しアスペクト整合: isHalfSBS をレンダラーへリアルタイム同期し、横 1/2 スクイーズ前提の正しい単眼アスペクト比で描画・保存・Spatial Photo 出力を実行。\n• SBS 右半面クリック時のピボット深度サンプリング改善: samplePivotAt で右眼専用デプステクスチャ（rightEyeDepthTexture）を直接参照し、3D 操作ピボット精度を向上。",
-    "en": "[SplatStereo 2.1.4 Update]\n• Full 2-Pass Independent Metal SBS Pipeline: Replaced single-pass Vertex Amplification + copyComposite SBS rendering with independent left/right eye texture rendering and a dedicated sbsComposite compute kernel, eliminating one-eye duplication issues across live preview, still image save, and video export with unified swapEyes handling.\n• Half SBS (HSBS) Projection & Export Aspect Synchronization: Synchronizes isHalfSBS in real time to MetalSceneRenderer for accurate per-eye aspect ratios across Half SBS rendering, custom-resolution saves, and Spatial Photo exports.\n• SBS Right-Half Pivot Depth Sampling Precision: Updated samplePivotAt to read directly from rightEyeDepthTexture when clicking the right half of an SBS view."
+    "ja": "【SplatStereo 2.1.5 アップデート】\n・プロジェクトファイル (.ssplat) への元画像同梱機能：画像から 3DGS を生成したプロジェクト保存時に元画像バイナリを内部に同梱する機能を追加（一般設定および保存ダイアログで ON/OFF 切り替え可能、デフォルト ON。外部 PLY 直接オープン時は同梱せずファイル肥大化を防止）。\n・元画像からの 3DGS ワンクリック再生成：リンク切れや .ply 消失時に、ファイル欠損画面から「同梱の元画像から 3DGS を再生成」ボタンで即座に再生成・復元できるリカバリーワークフローを搭載。",
+    "en": "[SplatStereo 2.1.5 Update]\n- Project File (.ssplat) Source Image Embedding: Embeds source image data when saving projects created from 2D images (configurable in General Settings and Save dialog, enabled by default; avoids embedding for external PLY files to prevent file bloating).\n- One-Click 3DGS Regeneration from Embedded Source: Added a dedicated recovery button to regenerate missing 3DGS (.ply) directly from embedded image data while preserving all saved bookmarks and camera calibrations."
   },
   "minimum_supported_version": "1.0.0"
 }

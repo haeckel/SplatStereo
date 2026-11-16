@@ -187,6 +187,10 @@ nav {
     background-color: var(--bg-dark);
     /* ダークオーバーレイを重ねて視認性を確保 */
     background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.6)), url('assets/zen_hero.jpg');
+    background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.6)), image-set(
+        url('assets/zen_hero.webp') type('image/webp') 1x,
+        url('assets/zen_hero.jpg') type('image/jpeg') 1x
+    );
     background-repeat: no-repeat;
     background-position: center center;
     background-size: cover;
@@ -826,6 +830,24 @@ footer {
     transform: translateY(0);
 }
 
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+    .reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+    .hero-app-icon,
+    .hero-app-name,
+    .badge-zen,
+    .new-update-badge,
+    .older-updates {
+        animation: none;
+    }
+}
+
 @media (max-width: 768px) {
     .hero {
         height: auto;
@@ -982,6 +1004,8 @@ footer {
 
 .update-card {
     text-align: left;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 240px;
 }
 
 .update-header {
@@ -1034,6 +1058,8 @@ footer {
     padding-bottom: 24px;
     border-bottom: 1px solid var(--border-glass);
     text-align: left;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 240px;
 }
 
 .changelog-item:last-child {

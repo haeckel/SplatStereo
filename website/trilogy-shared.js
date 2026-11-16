@@ -192,7 +192,10 @@
             <div class="studio-portal-card">
                 <div class="studio-portal-brand">
                     <div class="studio-portal-icon">
-                        <img src="assets/studio_icon.png?v=${version}" alt="StereoStudio Labs Unified Icon">
+                        <picture>
+                            <source type="image/webp" srcset="assets/studio_icon.webp?v=${version}">
+                            <img src="assets/studio_icon.png?v=${version}" alt="StereoStudio Labs Unified Icon" width="512" height="512" loading="lazy">
+                        </picture>
                     </div>
                     <div class="studio-portal-info">
                         <div class="studio-portal-kicker">
@@ -214,7 +217,10 @@
                 <div class="container reveal">
                     <div class="trilogy-header">
                         <a href="${STUDIO_HUB.url}" class="trilogy-unified-emblem" data-series-href="${STUDIO_HUB.url}" aria-label="StereoStudio Labs Trilogy Unified Emblem">
-                            <img src="assets/studio_icon.png?v=${version}" alt="StereoStudio Labs Trilogy Icon">
+                            <picture>
+                                <source type="image/webp" srcset="assets/studio_icon.webp?v=${version}">
+                                <img src="assets/studio_icon.png?v=${version}" alt="StereoStudio Labs Trilogy Icon" width="512" height="512" loading="lazy">
+                            </picture>
                         </a>
                         ${badgeHTML}
                         <h2 data-shared-i18n="trilogy-title">空間の可能性を切り拓く、3つのアプローチ</h2>
@@ -225,7 +231,10 @@
                         </p>
                     </div>
                     <div class="trilogy-banner">
-                        <img src="assets/series_trilogy.jpg?v=${version}" alt="SplatStereo, DepthStereo, PanorStereo" class="trilogy-image">
+                        <picture>
+                            <source type="image/webp" srcset="assets/series_trilogy.webp?v=${version}">
+                            <img src="assets/series_trilogy.jpg?v=${version}" alt="SplatStereo, DepthStereo, PanorStereo" class="trilogy-image" width="1024" height="377" loading="lazy">
+                        </picture>
                     </div>
                     <div class="trilogy-grid">
                         ${cardsHTML}
@@ -255,7 +264,10 @@
                     </div>
 
                     <div class="heritage-banner">
-                        <img src="assets/stereo_realist_viewers.jpg?v=${version}" alt="David White Stereo Realist Slide Viewers: Red Button (ST-61), Green Button (ST-62), White Button (ST-63)" class="heritage-image">
+                        <picture>
+                            <source type="image/webp" srcset="assets/stereo_realist_viewers.webp?v=${version}">
+                            <img src="assets/stereo_realist_viewers.jpg?v=${version}" alt="David White Stereo Realist Slide Viewers: Red Button (ST-61), Green Button (ST-62), White Button (ST-63)" class="heritage-image" width="1024" height="571" loading="lazy">
+                        </picture>
                         <div class="heritage-image-caption" data-shared-i18n="heritage-image-caption"></div>
                     </div>
 
