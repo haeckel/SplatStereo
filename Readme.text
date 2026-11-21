@@ -4,6 +4,38 @@ SplatStereo は現在も継続的に開発中のアプリケーションです�
 
 ==================================================
 
+SplatStereo v2.1.6 リリースノート / Release Notes (2026.11.21)
+
+【v2.1.6 新機能・改善点】
+1. SHARP 3DGS 生成エンジンの高速化:
+   - 3D ガウス楕円体の共分散行列から主軸（回転クォータニオンとスケール）を求める 3x3 ヤコビ法（固有値・固有ベクトル計算）をインライン展開し、ループオーバーヘッドと不要な走査・分岐を大幅に削減しました。
+2. ガウス頂点バッファ構築 & PLY エクスポート処理の最適化:
+   - 14要素のガウス属性書き込み処理をスタックタプル構造体と一括メモリコピー（copyMemory）に刷新し、アラインメントとキャッシュ効率を高めました。大量のガウス点群生成および PLY 保存パフォーマンスが劇的に向上しています。
+
+[v2.1.6 New Features & Improvements]
+1. Accelerated SHARP 3DGS Generation Engine:
+   - Optimized 3x3 Jacobi iteration with unrolled rotation kernels for eigenvalue/eigenvector solving, drastically reducing loop and branch overhead during Gaussian covariance decomposition.
+2. High-Throughput Gaussian Vertex & PLY Buffer Packing:
+   - Modernized 14-attribute vertex construction using tuple-based contiguous memory copying (copyMemory), delivering substantially faster 3DGS generation and PLY serialization.
+
+==================================================
+
+SplatStereo v2.1.5 リリースノート / Release Notes (2026.11.16)
+
+【v2.1.5 新機能・改善点】
+1. プロジェクトファイル (.ssplat) への元画像同梱機能:
+   - 画像から 3DGS を生成したプロジェクト保存時に元画像バイナリを内部に同梱する機能を追加（一般設定および保存ダイアログで ON/OFF 切り替え可能、デフォルト ON。外部 PLY 直接オープン時は同梱せずファイル肥大化を防止）。
+2. 元画像からの 3DGS ワンクリック再生成:
+   - リンク切れや .ply 消失時に、ファイル欠損画面から「同梱の元画像から 3DGS を再生成」ボタンで即座に再生成・復元できるリカバリーワークフローを搭載しました。
+
+[v2.1.5 New Features & Improvements]
+1. Project File (.ssplat) Source Image Embedding:
+   - Embeds source image data when saving projects created from 2D images (configurable in General Settings and Save dialog, enabled by default; avoids embedding for external PLY files to prevent file bloating).
+2. One-Click 3DGS Regeneration from Embedded Source:
+   - Added a dedicated recovery button to regenerate missing 3DGS (.ply) directly from embedded image data while preserving all saved bookmarks and camera calibrations.
+
+==================================================
+
 SplatStereo v2.1.4 リリースノート / Release Notes (2026.11.15)
 
 【v2.1.4 新機能・改善点】

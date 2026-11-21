@@ -1,6 +1,6 @@
 # SplatStereo 🌌
 
-[![Version](https://img.shields.io/badge/version-2.1.5-brightgreen.svg)](https://github.com/haeckel/MotionSplat)
+[![Version](https://img.shields.io/badge/version-2.1.6-brightgreen.svg)](https://github.com/haeckel/MotionSplat)
 [![Status](https://img.shields.io/badge/status-Active%20Development-orange.svg)](#development-status)
 [![Platform](https://img.shields.io/badge/platform-macOS%2014.0+-lightgrey.svg)](https://apple.co/macos)
 [![Technology](https://img.shields.io/badge/tech-3DGS%20%7C%20Metal%20%7C%20CoreML%20%7C%20SwiftUI-blue.svg)](https://github.com/haeckel/MotionSplat)
@@ -16,6 +16,14 @@ By leveraging Apple's cutting-edge **SHARP** technology, the state-of-the-art **
 ---
 
 ## 🚀 Key Features
+
+### ⚡️ SHARP 3DGS Engine Acceleration & Memory-Aligned Vertex Copy (v2.1.6)
+- **Accelerated 3x3 Jacobi Decomposition Kernel**: Inlined Jacobi rotation matrices for Gaussian covariance solving, eliminating nested loop overhead and branching when extracting 3D principal axes and rotation quaternions.
+- **High-Throughput Gaussian Vertex & PLY Buffer Packing**: Overhauled 14-attribute vertex construction using tuple-based contiguous memory copying (`copyMemory`), delivering substantially faster 3DGS generation and PLY serialization.
+
+### 💾 Project File (.ssplat) Source Image Embedding & 1-Click Recovery (v2.1.5)
+- **Source Image Embedding in Project Files**: Embeds source image data when saving projects created from 2D images (configurable in General Settings and Save dialog, enabled by default; avoids embedding for external PLY files to prevent file bloating).
+- **One-Click 3DGS Regeneration**: Added a dedicated recovery button to regenerate missing 3DGS (.ply) directly from embedded image data while preserving all saved bookmarks and camera calibrations.
 
 ### 👀 2-Pass Independent Metal SBS Pipeline, Half SBS Aspect Fix & Pivot Depth Precision (v2.1.4)
 - **True 2-Pass Independent Metal SBS Rendering & `sbsComposite` Pipeline**: Replaced single-pass SBS rendering (via Vertex Amplification + `copyComposite`) with independent 2-pass left/right rendering (`leftEyeColorTexture` / `rightEyeColorTexture` & dedicated depth textures) composited by the new `sbsComposite` compute kernel. Eliminates single-eye duplication issues observed on some Apple Silicon environments across live preview, still image save, and video export, with unified `swapEyes` handling.

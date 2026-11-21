@@ -1,6 +1,19 @@
 {
   "recent": [
     {
+      "version": "v2.1.6",
+      "date": "2026.11.21",
+      "cardClass": "changelog-item featured",
+      "ja": [
+        "SHARP 3DGS 生成エンジンの高速化：共分散行列から主軸・クォータニオンを求める 3x3 ヤコビ法（固有値・固有ベクトル計算）をインライン展開し、ループオーバーヘッドと不要な分岐を大幅に削減。",
+        "ガウス頂点バッファ構築 & PLY エクスポート処理の最適化：14要素のガウス属性書き込みをタプル構造体と一括メモリコピー（copyMemory）に刷新し、大量のガウス点群生成および PLY 保存パフォーマンスを大幅に向上しました。"
+      ],
+      "en": [
+        "Accelerated SHARP 3DGS Generation Engine: Optimized 3x3 Jacobi iteration with unrolled rotation kernels for eigenvalue/eigenvector solving, drastically reducing loop and branch overhead during Gaussian covariance decomposition.",
+        "High-Throughput Gaussian Vertex & PLY Buffer Packing: Modernized 14-attribute vertex construction using tuple-based contiguous memory copying (copyMemory), delivering substantially faster 3DGS generation and PLY serialization."
+      ]
+    },
+    {
       "version": "v2.1.5",
       "date": "2026.11.16",
       "cardClass": "changelog-item",

@@ -1,4 +1,4 @@
-# SplatStereo (SHARP) ソフトウェア製品仕様書 (v2.1.4)
+# SplatStereo (SHARP) ソフトウェア製品仕様書 (v2.1.6)
 
 ---
 
@@ -320,7 +320,7 @@ SplatStereo プロジェクトは、人間が読める JSON 形式で保存さ�
 ├── background.png                   # ビルド用背景画像
 │
 ├── /docs                            # 開発ドキュメントおよび技術調査レポート
-│   ├── specification.md             # 本製品仕様書 (v2.1.4)
+│   ├── specification.md             # 本製品仕様書 (v2.1.6)
 │   ├── manual_ja.md                 # アプリケーション操作マニュアル（日本語）
 │   └── ...                          # 各種調査技術レポート等
 │

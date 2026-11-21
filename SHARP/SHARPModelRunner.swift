@@ -473,22 +473,18 @@ class SHARPModelRunner: ObservableObject {
 
             // 固有ベクトル v (3x3) の更新: v' = v * R(p,q,theta)
             // 列 p と列 q の回転: v_{r,p}' = c * v_{r,p} - s * v_{r,q}, v_{r,q}' = s * v_{r,p} + c * v_{r,q}
-            for r in 0..<3 {
-                let vpr = (r == 0) ? v00 : ((r == 1) ? v10 : v20)
-                let vqr = (q == 1) ? ((r == 0) ? v01 : ((r == 1) ? v11 : v21)) : ((r == 0) ? v02 : ((r == 1) ? v12 : v22))
-                let newVpr = c * vpr - s * vqr
-                let newVqr = s * vpr + c * vqr
-
-                if r == 0 {
-                    if p == 0 { v00 = newVpr } else { v01 = newVpr }
-                    if q == 1 { v01 = newVqr } else { v02 = newVqr }
-                } else if r == 1 {
-                    if p == 0 { v10 = newVpr } else { v11 = newVpr }
-                    if q == 1 { v11 = newVqr } else { v12 = newVqr }
-                } else {
-                    if p == 0 { v20 = newVpr } else { v21 = newVpr }
-                    if q == 1 { v21 = newVqr } else { v22 = newVqr }
-                }
+            if p == 0 && q == 1 {
+                let t00 = v00, t01 = v01; v00 = c * t00 - s * t01; v01 = s * t00 + c * t01
+                let t10 = v10, t11 = v11; v10 = c * t10 - s * t11; v11 = s * t10 + c * t11
+                let t20 = v20, t21 = v21; v20 = c * t20 - s * t21; v21 = s * t20 + c * t21
+            } else if p == 0 && q == 2 {
+                let t00 = v00, t02 = v02; v00 = c * t00 - s * t02; v02 = s * t00 + c * t02
+                let t10 = v10, t12 = v12; v10 = c * t10 - s * t12; v12 = s * t10 + c * t12
+                let t20 = v20, t22 = v22; v20 = c * t20 - s * t22; v22 = s * t20 + c * t22
+            } else { // p == 1, q == 2
+                let t01 = v01, t02 = v02; v01 = c * t01 - s * t02; v02 = s * t01 + c * t02
+                let t11 = v11, t12 = v12; v11 = c * t11 - s * t12; v12 = s * t11 + c * t12
+                let t21 = v21, t22 = v22; v21 = c * t21 - s * t22; v22 = s * t21 + c * t22
             }
         }
 
@@ -676,39 +672,37 @@ end_header\n
                 return min(max((c - bpBias) / bpScale, 0.0), 1.0)
             }
 
-            let fPtr = base.advanced(by: offset).assumingMemoryBound(to: Float.self)
-            var floatIdx = 0
-
+            var curVertex = base.advanced(by: offset)
             for i in keepIndices {
-                // 位置
-                fPtr[floatIdx + 0] = mPtr[i*3 + 0]
-                fPtr[floatIdx + 1] = mPtr[i*3 + 1]
-                fPtr[floatIdx + 2] = mPtr[i*3 + 2]
-
                 // 色: ブラックポイント逆変換 (linearRGB) → sRGB → 球面調和係数
                 let rLin = restoreLinearChannel(cPtr[i*3 + 0])
                 let gLin = restoreLinearChannel(cPtr[i*3 + 1])
                 let bLin = restoreLinearChannel(cPtr[i*3 + 2])
-                fPtr[floatIdx + 3] = (linearToSRGB(rLin) - 0.5) / shCoeff
-                fPtr[floatIdx + 4] = (linearToSRGB(gLin) - 0.5) / shCoeff
-                fPtr[floatIdx + 5] = (linearToSRGB(bLin) - 0.5) / shCoeff
 
                 // 不透明度: inverse sigmoid
                 let alp = min(max(oPtr[i], 1e-6), 1.0 - 1e-6)
-                fPtr[floatIdx + 6] = log(alp / (1.0 - alp))
 
-                // スケール: log
-                fPtr[floatIdx + 7] = log(max(sPtr[i*3 + 0], 1e-10))
-                fPtr[floatIdx + 8] = log(max(sPtr[i*3 + 1], 1e-10))
-                fPtr[floatIdx + 9] = log(max(sPtr[i*3 + 2], 1e-10))
-
-                // 回転クォータニオン
-                fPtr[floatIdx + 10] = qPtr[i*4 + 0]
-                fPtr[floatIdx + 11] = qPtr[i*4 + 1]
-                fPtr[floatIdx + 12] = qPtr[i*4 + 2]
-                fPtr[floatIdx + 13] = qPtr[i*4 + 3]
-
-                floatIdx += 14
+                var record: (
+                    Float, Float, Float,
+                    Float, Float, Float,
+                    Float,
+                    Float, Float, Float,
+                    Float, Float, Float, Float
+                ) = (
+                    mPtr[i*3 + 0], mPtr[i*3 + 1], mPtr[i*3 + 2],
+                    (linearToSRGB(rLin) - 0.5) / shCoeff,
+                    (linearToSRGB(gLin) - 0.5) / shCoeff,
+                    (linearToSRGB(bLin) - 0.5) / shCoeff,
+                    log(alp / (1.0 - alp)),
+                    log(max(sPtr[i*3 + 0], 1e-10)),
+                    log(max(sPtr[i*3 + 1], 1e-10)),
+                    log(max(sPtr[i*3 + 2], 1e-10)),
+                    qPtr[i*4 + 0], qPtr[i*4 + 1], qPtr[i*4 + 2], qPtr[i*4 + 3]
+                )
+                withUnsafeBytes(of: &record) { recBuf in
+                    curVertex.copyMemory(from: recBuf.baseAddress!, byteCount: vertexStride)
+                }
+                curVertex = curVertex.advanced(by: vertexStride)
             }
             offset += keepIndices.count * vertexStride
 
