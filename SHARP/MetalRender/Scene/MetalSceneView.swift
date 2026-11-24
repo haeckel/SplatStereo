@@ -408,7 +408,139 @@ struct MetalSceneView: NSViewRepresentable {
     @MainActor
     class Coordinator: NSObject, NSGestureRecognizerDelegate {
         var parent: MetalSceneView?
+        weak var mtkView: MTKView?
         var renderer: MetalSceneRenderer?
+        private var deliveryObserver: NSObjectProtocol?
+
+        deinit {
+            if let observer = deliveryObserver {
+                NotificationCenter.default.removeObserver(observer)
+            }
+        }
+
+        func installDeliveryObserverIfNeeded() {
+            guard deliveryObserver == nil else { return }
+            deliveryObserver = NotificationCenter.default.addObserver(
+                forName: .stereoStudioRequestImageDelivery,
+                object: nil,
+                queue: .main
+            ) { [weak self] notification in
+                guard let box = notification.object as? SpatialDeliveryCallbackBox else { return }
+                Task { @MainActor in
+                    self?.exportSnapshotForDelivery(box)
+                }
+            }
+        }
+
+        func exportSnapshotForDelivery(_ box: SpatialDeliveryCallbackBox) {
+            guard let parent, let view = mtkView, let renderer, view.window != nil else { return }
+            let isSpatialPhotoActive = parent.exportSpatialPhoto && parent.stereoMode != 6
+            let isPortraitPhotoActive = parent.exportPortraitPhoto
+
+            let rawBaseName = AppSettings.shared.currentProjectURL?.deletingPathExtension().lastPathComponent
+                ?? parent.modelURL?.deletingPathExtension().lastPathComponent
+                ?? "SplatStereo_Output"
+            let currentWidth = view.frame.width > 0 ? view.frame.width : 800
+            let currentHeight = view.frame.height > 0 ? view.frame.height : 600
+            let aspect = currentWidth / currentHeight
+
+            let maxDimension: CGFloat
+            let sbsHeight: CGFloat
+            if parent.imageExportResolution == "720p" {
+                maxDimension = 1280; sbsHeight = 720
+            } else if parent.imageExportResolution == "2160p" {
+                maxDimension = 3840; sbsHeight = 2160
+            } else if parent.imageExportResolution == "custom" {
+                maxDimension = CGFloat(parent.customExportImageLongSide)
+                let oneEyeAspect = parent.isHalfSBS ? aspect : (aspect / 2.0)
+                sbsHeight = (oneEyeAspect >= 1.0) ? round(maxDimension / oneEyeAspect) : maxDimension
+            } else {
+                maxDimension = 1920; sbsHeight = 1080
+            }
+
+            let targetWidth: Int
+            let targetHeight: Int
+            if parent.stereoMode == 0 {
+                targetHeight = Int(sbsHeight)
+                targetWidth = Int(round(sbsHeight * aspect))
+            } else if aspect >= 1.0 {
+                targetWidth = Int(maxDimension)
+                targetHeight = Int(round(maxDimension / aspect))
+            } else {
+                targetWidth = Int(round(maxDimension * aspect))
+                targetHeight = Int(maxDimension)
+            }
+            let finalW = max(16, targetWidth - (targetWidth % 2))
+            let finalH = max(16, targetHeight - (targetHeight % 2))
+
+            do {
+                if isSpatialPhotoActive {
+                    let singleAspect = (parent.stereoMode == 0 && !parent.isHalfSBS) ? (aspect / 2.0) : aspect
+                    let tw = singleAspect >= 1.0 ? Int(maxDimension) : Int(round(maxDimension * singleAspect))
+                    let th = singleAspect >= 1.0 ? Int(round(maxDimension / singleAspect)) : Int(maxDimension)
+                    let spatialW = max(16, tw - (tw % 16))
+                    let spatialH = max(16, th - (th % 16))
+                    let snapshot = renderer.renderSnapshot(targetSize: CGSize(width: spatialW, height: spatialH), isSpatial: true)
+                    let actualAspect = Double(spatialW) / Double(max(1, spatialH))
+                    let fovDegrees = 2.0 * atan(tan(renderer.fovy.radians * 0.5) * actualAspect) * 180.0 / .pi
+                    let dltx = 60.0 + Double(renderer.effectiveFocus) + Double(renderer.depth - 30.0) * (16.0 / 8.0)
+                    let baselineMM = 65.0 * (dltx / 60.0)
+                    guard let leftCG = snapshot.leftEye?.cgImage(forProposedRect: nil, context: nil, hints: nil),
+                          let rightCG = snapshot.rightEye?.cgImage(forProposedRect: nil, context: nil, hints: nil) else {
+                        box.fail(SpatialDeliveryError.photoLibrarySaveFailed("Failed to capture stereo eyes."))
+                        return
+                    }
+                    let tempURL = try SpatialDeliveryService.makeTemporaryDeliveryURL(filename: "\(rawBaseName)_spatial", ext: "heic")
+                    DispatchQueue.global(qos: .userInitiated).async {
+                        let ok = SpatialPhotoExporter.export(
+                            leftImage: leftCG, rightImage: rightCG, to: tempURL,
+                            fovHorizontalDegrees: CGFloat(fovDegrees), baselineMM: CGFloat(baselineMM), disparityAdjustment: 0.0
+                        )
+                        Task { @MainActor in
+                            if ok {
+                                box.succeed([SpatialDeliveryItem(url: tempURL, kind: .spatialPhoto, isTemporaryFile: true)])
+                            } else {
+                                try? FileManager.default.removeItem(at: tempURL)
+                                box.fail(SpatialDeliveryError.photoLibrarySaveFailed("Failed to encode spatial HEIC."))
+                            }
+                        }
+                    }
+                } else if isPortraitPhotoActive {
+                    let snapshot = renderer.renderPortraitSnapshot(targetSize: CGSize(width: 4032, height: 3024))
+                    guard let colorCG = snapshot.color?.cgImage(forProposedRect: nil, context: nil, hints: nil),
+                          let depthCG = snapshot.depth?.cgImage(forProposedRect: nil, context: nil, hints: nil) else {
+                        box.fail(SpatialDeliveryError.photoLibrarySaveFailed("Failed to capture portrait depth."))
+                        return
+                    }
+                    let tempURL = try SpatialDeliveryService.makeTemporaryDeliveryURL(filename: "\(rawBaseName)_portrait", ext: "heic")
+                    DispatchQueue.global(qos: .userInitiated).async {
+                        let ok = PortraitPhotoExporter.export(colorImage: colorCG, depthImage: depthCG, to: tempURL)
+                        Task { @MainActor in
+                            if ok {
+                                box.succeed([SpatialDeliveryItem(url: tempURL, kind: .image, isTemporaryFile: true)])
+                            } else {
+                                try? FileManager.default.removeItem(at: tempURL)
+                                box.fail(SpatialDeliveryError.photoLibrarySaveFailed("Failed to encode portrait HEIC."))
+                            }
+                        }
+                    }
+                } else {
+                    let snapshot = renderer.renderSnapshot(targetSize: CGSize(width: finalW, height: finalH), isSpatial: false)
+                    guard let img = snapshot.image,
+                          let tiff = img.tiffRepresentation,
+                          let rep = NSBitmapImageRep(data: tiff),
+                          let png = rep.representation(using: .png, properties: [:]) else {
+                        box.fail(SpatialDeliveryError.photoLibrarySaveFailed("Failed to render snapshot image."))
+                        return
+                    }
+                    let tempURL = try SpatialDeliveryService.makeTemporaryDeliveryURL(filename: rawBaseName, ext: "png")
+                    try png.write(to: tempURL)
+                    box.succeed([SpatialDeliveryItem(url: tempURL, kind: .image, isTemporaryFile: true)])
+                }
+            } catch {
+                box.fail(error)
+            }
+        }
         var lastJumpedBookmarkId: UUID?
         var lastSelectedBookmarkId: UUID?
         var lastCaptureSignal: Int = 0
@@ -928,6 +1060,9 @@ struct MetalSceneView: NSViewRepresentable {
         updateRendererProperties(renderer)
         renderer?.onFPSUpdate = onFPSUpdate
         context.coordinator.renderer = renderer
+        context.coordinator.parent = self
+        context.coordinator.mtkView = metalKitView
+        context.coordinator.installDeliveryObserverIfNeeded()
         context.coordinator.lastCaptureSignal = captureBookmarkSignal
         context.coordinator.lastProcessedSaveImageID = saveImageSignal
         context.coordinator.lastProcessedExportFrameID = -1
@@ -1026,6 +1161,8 @@ struct MetalSceneView: NSViewRepresentable {
     }
 
     func updateNSView(_ view: MTKView, context: Context) {
+        context.coordinator.parent = self
+        context.coordinator.mtkView = view
         if let customView = view as? CustomScrollableMTKView {
             customView.isTimelineVisible = isTimelineVisible
             if customView.isEyedropperActive != isPivotEyedropperActive {

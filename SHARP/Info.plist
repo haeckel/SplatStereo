@@ -19,9 +19,9 @@
 	<key>CFBundlePackageType</key>
 	<string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
 	<key>CFBundleShortVersionString</key>
-	<string>2.1.6</string>
+	<string>2.2.5</string>
 	<key>CFBundleVersion</key>
-	<string>2.1.6</string>
+	<string>2.2.5</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 	<key>NSHighResolutionCapable</key>
@@ -84,5 +84,7 @@
 			</array>
 		</dict>
 	</array>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>作成した空間写真・空間動画や立体視画像を「写真」アプリへ保存し、Apple Vision Pro 等で閲覧するために使用します。</string>
 </dict>
 </plist>
