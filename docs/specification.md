@@ -1,4 +1,4 @@
-# SplatStereo (SHARP) ソフトウェア製品仕様書 (v2.1.6)
+# SplatStereo (SHARP) ソフトウェア製品仕様書 (v2.2.5)
 
 ---
 

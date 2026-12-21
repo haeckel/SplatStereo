@@ -4,6 +4,22 @@ SplatStereo は現在も継続的に開発中のアプリケーションです�
 
 ==================================================
 
+SplatStereo v2.2.5 リリースノート / Release Notes (2026.11.25)
+
+【v2.2.5 新機能・改善点】
+1. 高スループット Gaussian PLY パッキングおよび MetalSceneView 3DGS パイプラインの強化:
+   - ガウス点群の PLY パッキング処理と MetalSceneView による 3DGS レンダリングパイプラインを最適化し、安定性と処理性能を向上しました。
+2. Studio Handoff URL スキーム連携への対応およびプロジェクトエンタイトルメントの更新:
+   - Stereo Studio シリーズ間でのシームレスなデータ受け渡し（Studio Handoff URL スキーム）に対応しました。
+
+[v2.2.5 New Features & Improvements]
+1. High-Throughput Gaussian PLY Packing & MetalSceneView 3DGS Pipeline:
+   - Optimized Gaussian PLY packing and MetalSceneView 3DGS rendering pipeline for improved stability and throughput.
+2. Studio Handoff URL Scheme Integration & Project Entitlements Update:
+   - Added Studio Handoff URL scheme support for seamless cross-app workflows across the Stereo Studio suite.
+
+==================================================
+
 SplatStereo v2.1.6 リリースノート / Release Notes (2026.11.21)
 
 【v2.1.6 新機能・改善点】

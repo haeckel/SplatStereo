@@ -17,6 +17,10 @@ By leveraging Apple's cutting-edge **SHARP** technology, the state-of-the-art **
 
 ## 🚀 Key Features
 
+### ⚡️ High-Throughput Gaussian PLY Packing & Studio Handoff (v2.2.5)
+- **Gaussian PLY Packing & MetalSceneView 3DGS Pipeline**: Refined Gaussian PLY packing and MetalSceneView 3DGS rendering pipeline stability alongside updated project entitlements.
+- **Studio Handoff Integration**: Added Studio Handoff URL scheme support for seamless cross-app transfer across Stereo Studio apps.
+
 ### ⚡️ SHARP 3DGS Engine Acceleration & Memory-Aligned Vertex Copy (v2.1.6)
 - **Accelerated 3x3 Jacobi Decomposition Kernel**: Inlined Jacobi rotation matrices for Gaussian covariance solving, eliminating nested loop overhead and branching when extracting 3D principal axes and rotation quaternions.
 - **High-Throughput Gaussian Vertex & PLY Buffer Packing**: Overhauled 14-attribute vertex construction using tuple-based contiguous memory copying (`copyMemory`), delivering substantially faster 3DGS generation and PLY serialization.
