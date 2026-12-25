@@ -4,6 +4,21 @@ SplatStereo は現在も継続的に開発中のアプリケーションです�
 
 ==================================================
 
+SplatStereo v2.3.0 リリースノート / Release Notes (2026.12.25)
+Edition: 2026.12 · Shared Model Hub（共通モデル基盤エディション）
+
+【v2.3.0 新機能・改善点】
+- StereoStudio 2026.12 · Shared Model Hub マイルストーン対応:
+  - 最新の `StereoStudioCore v1.0.0` 基盤へ追従し、全 5 アプリ共通の AI モデル保存先 `~/Library/Application Support/StereoStudio/Models/` でのモデル共有および `2DtoStereo` 連携に対応。
+  - About 画面に共通エディション名（`2026.12 · Shared Model Hub`）を表示。
+
+[v2.3.0 New Features & Improvements]
+- StereoStudio 2026.12 · Shared Model Hub Milestone Alignment:
+  - Updated to `StereoStudioCore v1.0.0` with unified 5-app shared AI model storage (`~/Library/Application Support/StereoStudio/Models/`) and `2DtoStereo` cross-app compatibility.
+  - Displays the shared edition label (`2026.12 · Shared Model Hub`) in the About window.
+
+==================================================
+
 SplatStereo v2.2.5 リリースノート / Release Notes (2026.11.25)
 
 【v2.2.5 新機能・改善点】
