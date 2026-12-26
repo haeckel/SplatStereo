@@ -1,4 +1,4 @@
-# SplatStereo (SHARP) ユーザーマニュアル v2.3.0
+# SplatStereo (SHARP) ユーザーマニュアル v2.3.1
 
 > **⚠️ 開発ステータスとご利用にあたってのお願い**
 > **SplatStereo** は現在も継続的に**開発中**のアプリケーションです。ダウンロードしてご利用いただくユーザーの皆様には、実際の運用を通じた**アプリの仕様向上・機能改善およびデバッグ作業（不具合の検証・フィードバック等）**にお付き合いいただく形となります。予期せぬ不具合、動作の不安定さ、今後のアップデートに伴う仕様変更が生じる可能性がありますので、あらかじめご了承のうえご利用ください。
@@ -440,10 +440,6 @@ SOFTWARE.
 高品位・表面整列 3DGS 生成エンジン（次世代モデル）に使用されています。
 - **著作権 / 出典**: ZJU3DV Group at Zhejiang University (SIGGRAPH Asia 2026)
 - **ライセンス**: Project Registration License (PRL) v1.0（学術研究・個人・非商用評価利用フリー）
-
-### 9.6 Stable Diffusion 1.5 Inpainting CoreML
-AI 周辺拡張（プロンプト生成フォールバック）に使用されています。
-- **ライセンス**: CreativeML Open RAIL-M License
 
 ---
 © 2026 SplatStereo Project. All rights reserved.

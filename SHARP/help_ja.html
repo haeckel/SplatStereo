@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SplatStereo ヘルプ - 公式マニュアル (v2.3.0)</title>
+    <title>SplatStereo ヘルプ - 公式マニュアル (v2.3.1)</title>
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <style>
@@ -1137,7 +1137,7 @@ footer {
 
         <main class="docs-content">
             <div class="lang-section" id="docs-ja">
-                <div class="lang-switch-info">日本語マニュアル / Japanese Manual [現在開発中] (v2.3.0)</div>
+                <div class="lang-switch-info">日本語マニュアル / Japanese Manual [現在開発中] (v2.3.1)</div>
                 
                 <!-- 1. イントロダクション -->
                 <section id="intro-ja">
@@ -1152,8 +1152,9 @@ footer {
                         <p>Appleの研究チームが開発した最新のCoreMLモデル「SHARP」および、急斜面のひび割れを防ぐ次世代モデル「InfiniSplat v1」に対応。本アプリにはAIモデル自体は同梱されておらず、ユーザー自身でダウンロードしてご利用いただく「Bring Your Own Model (BYOM)」方式を採用しています。用途に応じて「高速標準 (SHARP)」と「高品位 (InfiniSplat)」を自由に切り替えてご利用いただけます。</p>
                     </div>
                     <div class="highlight-box" style="margin-top: 15px; border-left: 4px solid #9b59b6;">
-                        <strong>■ 最新バージョン (v2.3.0 / v2.2.5 / v2.1.5–v2.1.6) の新機能・強化ポイント</strong>
-                        <p>・<strong>v2.3.0 — 2026.12 Shared Model Hub マイルストーン統合（StereoStudioCore v1.0.0）</strong>: 全 5 アプリ共通の AI モデル保存先（<code>~/Library/Application Support/StereoStudio/Models/</code>）でのモデル共有、<code>2DtoStereo</code> 連携、および About 画面への共通エディション名表示（<code>2026.12 · Shared Model Hub</code>）に対応しました。<br>
+                        <strong>■ 最新バージョン (v2.3.1 / v2.3.0 / v2.2.5) の新機能・強化ポイント</strong>
+                        <p>・<strong>v2.3.1 — 日英アプリ内ヘルプ言語切替 ＆ ドキュメント最新化（StudioDocumentationSupport）</strong>: アプリ内ヘルプウィンドウに日英言語ピッカーおよび言語連動のオンラインマニュアルボタンを追加し、ヘルプメニュー導線を整備しました。また、マニュアル・謝辞内の廃止済みモデル記述（Stable Diffusion 1.5）を整理し最新仕様へ同期しました。<br>
+                        ・<strong>v2.3.0 — 2026.12 Shared Model Hub マイルストーン統合（StereoStudioCore v1.0.0）</strong>: 全 5 アプリ共通の AI モデル保存先（<code>~/Library/Application Support/StereoStudio/Models/</code>）でのモデル共有、<code>2DtoStereo</code> 連携、および About 画面への共通エディション名表示（<code>2026.12 · Shared Model Hub</code>）に対応しました。<br>
                         ・<strong>v2.2.5 — 高スループット PLY パッキング ＆ Studio Handoff 連携</strong>: ガウス点群の PLY パッキングと <code>MetalSceneView</code> 3DGS レンダリングパイプラインを最適化し、Stereo Studio シリーズ間での URL スキーム連携（Studio Handoff）に対応しました。<br>
                         ・<strong>v2.1.5–v2.1.6 — SHARP 3DGS 生成高速化 ＆ <code>.ssplat</code> 元画像同梱リカバリー</strong>: 3×3 ヤコビ法インライン展開と一括メモリコピーによる生成・PLY 保存の高速化、および <code>.ssplat</code> への元画像同梱による 1 クリック 3DGS 再生成リカバリーを搭載しました。</p>
                     </div>
@@ -1510,8 +1511,15 @@ SOFTWARE.</pre>
                     </div>
 
                     <div class="highlight-box" style="margin-top: 15px;">
-                        <strong>■ Stable Diffusion 1.5 Inpainting CoreML</strong>
-                        <p>AI 周辺拡張機能に使用されています。CreativeML Open RAIL-M License に基づいて提供されます。</p>
+                        <strong>■ DDColor (Apache License 2.0)</strong>
+                        <p>白黒写真の高精度AIカラー化に使用されています。（ICCV 2023 / Kang et al., Core ML 変換: Daisuke Majima 氏）<br>
+                        Licensed under the Apache License, Version 2.0.</p>
+                    </div>
+
+                    <div class="highlight-box" style="margin-top: 15px;">
+                        <strong>■ LaMa: Large Mask Inpainting (Apache License 2.0)</strong>
+                        <p>高精細AI周辺拡張・インペインティングに使用されています。（WACV 2022 / Samsung Research / Suvorov et al., Core ML 変換: Daisuke Majima 氏）<br>
+                        Licensed under the Apache License, Version 2.0.</p>
                     </div>
                 </section>
             </div>

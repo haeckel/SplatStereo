@@ -4,6 +4,23 @@ SplatStereo は現在も継続的に開発中のアプリケーションです�
 
 ==================================================
 
+SplatStereo v2.3.1 リリースノート / Release Notes (2026.12.26)
+Edition: 2026.12 · Shared Model Hub（共通モデル基盤エディション）
+
+【v2.3.1 新機能・改善点】
+- アプリ内ヘルプの日英言語切替 ＆ 言語連動オンラインマニュアル対応（StudioDocumentationSupport）:
+  - `StereoStudioCore` の `HelpView` に日英言語ピッカーおよびオンラインマニュアルボタンを追加し、表示言語に連動したオンラインマニュアル導線とヘルプメニューを整備。
+- ドキュメント最新化 ＆ 廃止済みモデル記述の整理:
+  - `README.md`・アプリ内ヘルプ（日英）・`docs/manual_ja.md`・`THIRD_PARTY_NOTICES.md`・オンラインマニュアル／謝辞を最新仕様へ同期し、廃止済み `Stable Diffusion 1.5 Inpainting CoreML` に関する旧記述を削除（現行の `DDColor` / `LaMa` 帰属へ統一）。
+
+[v2.3.1 New Features & Improvements]
+- Bilingual In-App Help Switcher & Language-Aware Online Manual (StudioDocumentationSupport):
+  - Added a Japanese/English language picker and language-aware online manual button to `StereoStudioCore`'s `HelpView`, and unified Help menu links.
+- Documentation Sync & Legacy Model Reference Cleanup:
+  - Synced `README.md`, built-in help (ja/en), `docs/manual_ja.md`, `THIRD_PARTY_NOTICES.md`, and online docs/credits, removing deprecated `Stable Diffusion 1.5 Inpainting CoreML` notices in favor of current `DDColor` and `LaMa` attributions.
+
+==================================================
+
 SplatStereo v2.3.0 リリースノート / Release Notes (2026.12.25)
 Edition: 2026.12 · Shared Model Hub（共通モデル基盤エディション）
 

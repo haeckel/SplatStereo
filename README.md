@@ -1,6 +1,6 @@
 # SplatStereo 🌌
 
-[![Version](https://img.shields.io/badge/version-2.3.0-brightgreen.svg)](https://splatstereo.p-media.jp/)
+[![Version](https://img.shields.io/badge/version-2.3.1-brightgreen.svg)](https://splatstereo.p-media.jp/)
 [![Status](https://img.shields.io/badge/status-Active%20Development-orange.svg)](#development-status)
 [![Platform](https://img.shields.io/badge/platform-macOS%2014.0+-lightgrey.svg)](https://apple.co/macos)
 [![Technology](https://img.shields.io/badge/tech-3DGS%20%7C%20Metal%20%7C%20CoreML%20%7C%20SwiftUI-blue.svg)](https://splatstereo.p-media.jp/)
@@ -16,6 +16,10 @@ By leveraging Apple's cutting-edge **SHARP** technology, the state-of-the-art **
 ---
 
 ## 🚀 Key Features
+
+### 📖 Bilingual In-App Help Switcher & Documentation Sync (v2.3.1)
+- **Bilingual In-App Help & Language-Aware Online Manual (`StudioDocumentationSupport`)**: Added a Japanese/English language picker and language-aware online manual button to `StereoStudioCore`'s `HelpView`, and unified Help menu links.
+- **Documentation Sync & Legacy Model Cleanup**: Updated built-in help (ja/en), `docs/manual_ja.md`, `THIRD_PARTY_NOTICES.md`, and online docs/credits, removing deprecated `Stable Diffusion 1.5 Inpainting CoreML` notices in favor of active `DDColor` and `LaMa` attributions.
 
 ### ✨ 2026.12 Shared Model Hub Milestone & 2DtoStereo Handoff (v2.3.0)
 - **Unified 5-App Shared AI Model Storage (`StereoStudioCore v1.0.0`)**: Automatically searches and shares AI models stored in the cross-app folder `~/Library/Application Support/StereoStudio/Models/` alongside SplatStereo's own models folder, with `2DtoStereo` cross-app compatibility.

@@ -64,15 +64,7 @@ THE SOFTWARE.
 
 ---
 
-## 3. Stable Diffusion Inpainting (CoreML)
-
-The AI peripheral outpainting module uses models derived from Stable Diffusion 1.5 Inpainting by RunwayML, licensed under the CreativeML Open RAIL-M License:
-- Source: [CompVis / RunwayML](https://github.com/runwayml/stable-diffusion)
-- License: CreativeML Open RAIL-M License (https://huggingface.co/spaces/CompVis/stable-diffusion-license)
-
----
-
-## 4. DDColor (CoreML)
+## 3. DDColor (CoreML)
 
 The monochrome photo colorization engine incorporates models and algorithms derived from **[DDColor: Towards Photo-Realistic Image Colorization via Dual Decoders](https://github.com/piddnad/DDColor)** (Kang et al., ICCV 2023), with Core ML conversion by Daisuke Majima, licensed under the Apache License, Version 2.0:
 - Source: [piddnad/DDColor](https://github.com/piddnad/DDColor)
@@ -81,7 +73,7 @@ The monochrome photo colorization engine incorporates models and algorithms deri
 
 ---
 
-## 5. LaMa Inpainting (CoreML)
+## 4. LaMa Inpainting (CoreML)
 
 The resolution-free high-precision extrapolation and peripheral outpainting engine incorporates models derived from **[LaMa: Large Mask Inpainting](https://github.com/advimman/lama)** (Suvorov et al., WACV 2022), with Core ML conversion by Daisuke Majima, licensed under the Apache License, Version 2.0:
 - Source: [advimman/lama](https://github.com/advimman/lama) (Copyright (c) 2021 Samsung Research)
@@ -90,7 +82,7 @@ The resolution-free high-precision extrapolation and peripheral outpainting engi
 
 ---
 
-## 6. InfiniSplat
+## 5. InfiniSplat
 
 The high-fidelity surface-aligned 3D Gaussian Splatting synthesis engine incorporates models and algorithms from **[InfiniSplat](https://github.com/zju3dv/InfiniSplat)** (SIGGRAPH Asia 2026), developed by the ZJU3DV Group at Zhejiang University:
 - Source: [zju3dv/InfiniSplat](https://github.com/zju3dv/InfiniSplat)
