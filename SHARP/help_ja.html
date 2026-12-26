@@ -1152,7 +1152,13 @@ footer {
                         <p>Appleの研究チームが開発した最新のCoreMLモデル「SHARP」および、急斜面のひび割れを防ぐ次世代モデル「InfiniSplat v1」に対応。本アプリにはAIモデル自体は同梱されておらず、ユーザー自身でダウンロードしてご利用いただく「Bring Your Own Model (BYOM)」方式を採用しています。用途に応じて「高速標準 (SHARP)」と「高品位 (InfiniSplat)」を自由に切り替えてご利用いただけます。</p>
                     </div>
                     <div class="highlight-box" style="margin-top: 15px; border-left: 4px solid #9b59b6;">
-                        <strong>■ v2.1.4 アップデート内容 [最新機能] - Metal SBS 完全 2-pass 分離描画、Half SBS アスペクト整合 ＆ ピボット深度精度向上</strong>
+                        <strong>■ 最新バージョン (v2.3.0 / v2.2.5 / v2.1.5–v2.1.6) の新機能・強化ポイント</strong>
+                        <p>・<strong>v2.3.0 — 2026.12 Shared Model Hub マイルストーン統合（StereoStudioCore v1.0.0）</strong>: 全 5 アプリ共通の AI モデル保存先（<code>~/Library/Application Support/StereoStudio/Models/</code>）でのモデル共有、<code>2DtoStereo</code> 連携、および About 画面への共通エディション名表示（<code>2026.12 · Shared Model Hub</code>）に対応しました。<br>
+                        ・<strong>v2.2.5 — 高スループット PLY パッキング ＆ Studio Handoff 連携</strong>: ガウス点群の PLY パッキングと <code>MetalSceneView</code> 3DGS レンダリングパイプラインを最適化し、Stereo Studio シリーズ間での URL スキーム連携（Studio Handoff）に対応しました。<br>
+                        ・<strong>v2.1.5–v2.1.6 — SHARP 3DGS 生成高速化 ＆ <code>.ssplat</code> 元画像同梱リカバリー</strong>: 3×3 ヤコビ法インライン展開と一括メモリコピーによる生成・PLY 保存の高速化、および <code>.ssplat</code> への元画像同梱による 1 クリック 3DGS 再生成リカバリーを搭載しました。</p>
+                    </div>
+                    <div class="highlight-box" style="margin-top: 15px;">
+                        <strong>■ v2.1.4 アップデート内容 - Metal SBS 完全 2-pass 分離描画、Half SBS アスペクト整合 ＆ ピボット深度精度向上</strong>
                         <p>・<strong>Metal SBS（Side-by-Side）描画の完全 2-pass 分離パイプライン化</strong>: 従来の Vertex Amplification + <code>copyComposite</code> による同時描画を廃止し、他のステレオモードと同一の独立 2-pass 描画（左眼 <code>leftEyeColorTexture</code> / 右眼 <code>rightEyeColorTexture</code> ＋ 各眼専用デプステクスチャ）および専用の <code>sbsComposite</code> Compute 合成パイプラインへ移行しました。一部の Apple Silicon 環境で報告されていた「片目コピー表示（左右どちらかの画像が2つ並ぶ）」不具合を構造的に根絶し、ライブプレビュー・静止画保存・動画書き出しの全経路で完全な左右分離描画と統一された <code>swapEyes</code> 制御を実現しています。<br>
                         ・<strong>Half SBS（HSBS）プロジェクション ＆ 書き出しアスペクト整合</strong>: <code>isHalfSBS</code> 設定を <code>MetalSceneRenderer</code> へリアルタイム同期し、Half SBS 時に横 1/2 スクイーズ前提の正しい単眼アスペクト比で描画・合成するよう改善。カスタム解像度保存・Spatial Photo 出力時の単眼アスペクト計算も連動して最適化しています。<br>
                         ・<strong>SBS 右半面クリック時のピボット深度サンプリング改善</strong>: <code>samplePivotAt</code> にて SBS 表示中の右半面クリック時に右眼専用デプステクスチャ（<code>rightEyeDepthTexture</code>）を直接参照するよう改善し、3D 操作ピボット設定の精度を向上させました。</p>
@@ -1176,7 +1182,7 @@ footer {
                         ・<strong>モデルの安全な運用・ダウンロード挙動（完全ユーザー主導）</strong>:<br>
                         &nbsp;&nbsp;InfiniSplat のモデル重み（infinisplat_rgb.ckpt）は約 3.14 GB と大容量のため、<strong>「手動（ボタンクリック）」時のみダウンロード</strong>されます。アプリが勝手にバックグラウンドで大容量通信を行うことは一切ありません。<br>
                         ・<strong>モデル保存先の一元化と完全なメモリ自動解放</strong>:<br>
-                        &nbsp;&nbsp;他のモデル（SHARP, LaMa, DDColor）と同じ共通ディレクトリ（<code>~/Library/Application Support/SplatStereo/Models/</code>）に保存・運用を統一。独立プロセス（Python）として隔離実行されるため、<strong>推論完了と同時にプロセスが終了し、使用した全メモリ（RAM/VRAM 約10〜12GB）は即座に OS へ 100% 自動返却</strong>されます。アプリ本体のメモリを一切圧迫しません。<br>
+                        &nbsp;&nbsp;他のモデル（SHARP, LaMa, DDColor）と同じ共通ディレクトリ（<code>~/Library/Application Support/SplatStereo/Models/</code>、v2.3.0 以降は全 5 アプリ共通の <code>~/Library/Application Support/StereoStudio/Models/</code> も自動探索・共有）に保存・運用を統一。独立プロセス（Python）として隔離実行されるため、<strong>推論完了と同時にプロセスが終了し、使用した全メモリ（RAM/VRAM 約10〜12GB）は即座に OS へ 100% 自動返却</strong>されます。アプリ本体のメモリを一切圧迫しません。<br>
                         ・<strong>生成画面 & 環境設定画面でのモデル明示</strong>: モデルファイル名・実サイズ（3.14 GB）、保存場所パス、「Finderで表示」ボタン、手動フォルダ選択ボタン、ダウンロード進捗バーを完備。</p>
                     </div>
                     <div class="highlight-box" style="margin-top: 15px;">

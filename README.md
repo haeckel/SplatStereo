@@ -1,11 +1,11 @@
 # SplatStereo 🌌
 
-[![Version](https://img.shields.io/badge/version-2.3.0-brightgreen.svg)](https://github.com/haeckel/MotionSplat)
+[![Version](https://img.shields.io/badge/version-2.3.0-brightgreen.svg)](https://splatstereo.p-media.jp/)
 [![Status](https://img.shields.io/badge/status-Active%20Development-orange.svg)](#development-status)
 [![Platform](https://img.shields.io/badge/platform-macOS%2014.0+-lightgrey.svg)](https://apple.co/macos)
-[![Technology](https://img.shields.io/badge/tech-3DGS%20%7C%20Metal%20%7C%20CoreML%20%7C%20SwiftUI-blue.svg)](https://github.com/haeckel/MotionSplat)
+[![Technology](https://img.shields.io/badge/tech-3DGS%20%7C%20Metal%20%7C%20CoreML%20%7C%20SwiftUI-blue.svg)](https://splatstereo.p-media.jp/)
 
-**MotionSplat (SplatStereo)** is a professional macOS application for generating, visualizing, and animating **3D Gaussian Splatting (3DGS)** environments from a single static image. 
+**SplatStereo** is a professional macOS application for generating, visualizing, and animating **3D Gaussian Splatting (3DGS)** environments from a single static image. 
 
 > [!WARNING]
 > **Development Status & User Participation / 現在開発中のお知らせ**
@@ -16,6 +16,10 @@ By leveraging Apple's cutting-edge **SHARP** technology, the state-of-the-art **
 ---
 
 ## 🚀 Key Features
+
+### ✨ 2026.12 Shared Model Hub Milestone & 2DtoStereo Handoff (v2.3.0)
+- **Unified 5-App Shared AI Model Storage (`StereoStudioCore v1.0.0`)**: Automatically searches and shares AI models stored in the cross-app folder `~/Library/Application Support/StereoStudio/Models/` alongside SplatStereo's own models folder, with `2DtoStereo` cross-app compatibility.
+- **Shared Edition Label**: Displays `2026.12 · Shared Model Hub` in the About window.
 
 ### ⚡️ High-Throughput Gaussian PLY Packing & Studio Handoff (v2.2.5)
 - **Gaussian PLY Packing & MetalSceneView 3DGS Pipeline**: Refined Gaussian PLY packing and MetalSceneView 3DGS rendering pipeline stability alongside updated project entitlements.
@@ -49,7 +53,7 @@ By leveraging Apple's cutting-edge **SHARP** technology, the state-of-the-art **
 - **Strict User-Initiated Download Model**:
   - InfiniSplat weights (`infinisplat_rgb.ckpt`, ~3.14 GB) are downloaded **strictly when the user clicks the Download button**. No automated background downloads or network telemetry.
 - **Unified Model Management & Automatic Memory Reclamation**:
-  - All neural models (SHARP, LaMa, DDColor, InfiniSplat) reside uniformly in `~/Library/Application Support/SplatStereo/Models/`.
+  - SplatStereo-specific neural models (SHARP, InfiniSplat) reside in `~/Library/Application Support/SplatStereo/Models/`, and since v2.3.0 shared auxiliary/depth models (LaMa, DDColor, etc.) are automatically discovered from the 5-app shared folder `~/Library/Application Support/StereoStudio/Models/` with zero redundant downloads.
   - InfiniSplat executes within an isolated, sandboxed Python subprocess with zero debugger environment pollution. Upon PLY generation, **the subprocess terminates and frees 100% of memory (10-12 GB RAM/VRAM) immediately back to macOS**.
   - In-app telemetry displays model file size (~3.14 GB), storage location, and an instant "Reveal in Finder" shortcut.
 
@@ -134,7 +138,8 @@ By leveraging Apple's cutting-edge **SHARP** technology, the state-of-the-art **
 | **Framework** | SwiftUI (App Logic & UI) |
 | **Primary Rendering** | Apple Silicon Native Metal (MetalKit / Custom Shaders / MetalSplatter) |
 | **Fallback Rendering**| WebGL 2.0 / Three.js (via WKWebView) |
-| **AI Inference** | CoreML (Apple SHARP, DDColor Colorization, LaMa Outpainting) |
+| **AI Inference** | CoreML (Apple SHARP, DDColor Colorization, LaMa Outpainting) & InfiniSplat (PyTorch MPS) |
+| **Shared Core** | `StereoStudioCore v1.0.0` (Shared Model Hub, Exporters, Ergonomics, Studio Handoff) |
 | **Video Engine** | AVFoundation |
 | **OS Support** | macOS 14.0+ (Apple Silicon Required) |
 

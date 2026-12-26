@@ -14,7 +14,13 @@ SplatStereoは、従来の3D再構成とは一線を画す「3D Gaussian Splatti
 ### 1.1 SHARP & 次世代 3DGS テクノロジー
 Appleの研究チームが開発した最新のCoreMLモデル「SHARP」および、ZJU3DVによる最新の表面整列3DGSモデル「InfiniSplat v1」に対応。本アプリにはAIモデル自体は同梱されておらず、ユーザー自身でダウンロードしてご利用いただく「Bring Your Own Model (BYOM)」方式を採用しています。標準的なApple Silicon Mac上で、用途に合わせて「高速標準 (SHARP)」と「高品位 (InfiniSplat)」を自由に切り替えてご利用いただけます。
 
-### 1.2 v2.1.6 最新アップデート内容 - SHARP 3DGS 生成高速化 ＆ メモリアラインド一括頂点コピー
+### 1.2 v2.3.0 / v2.2.5 最新アップデート内容 - Shared Model Hub マイルストーン ＆ 高スループット PLY パッキング
+- **v2.3.0 — 2026.12 · Shared Model Hub マイルストーン対応 (`StereoStudioCore v1.0.0`)**:
+  - 全 5 アプリ共通の AI モデル保存先（`~/Library/Application Support/StereoStudio/Models/`）でのモデル共有および `2DtoStereo` 連携に対応し、About 画面に共通エディション名（`2026.12 · Shared Model Hub`）を表示します。
+- **v2.2.5 — 高スループット Gaussian PLY パッキング ＆ Studio Handoff 連携**:
+  - ガウス点群の PLY パッキングと `MetalSceneView` 3DGS パイプラインを最適化し、Stereo Studio シリーズ間での URL スキーム連携（Studio Handoff）に対応しました。
+
+### 1.2.1 v2.1.6 アップデート内容 - SHARP 3DGS 生成高速化 ＆ メモリアラインド一括頂点コピー
 - **SHARP 3DGS 生成エンジンの高速化**:
   - 3D ガウス楕円体の共分散行列から主軸（回転クォータニオンとスケール）を求める 3x3 ヤコビ法（固有値・固有ベクトル計算）をインライン展開し、ループオーバーヘッドと不要な走査・分岐を大幅に削減しました。
 - **ガウス頂点バッファ構築 & PLY エクスポート処理の最適化**:
@@ -62,7 +68,7 @@ Appleの研究チームが開発した最新のCoreMLモデル「SHARP」およ�
 - **モデルの安全な運用・ダウンロード挙動（完全ユーザー主導）**:
   - InfiniSplat のモデル重み（`infinisplat_rgb.ckpt`）は約 3.14 GB と大容量のため、**「手動（ボタンクリック）」時のみダウンロード**されます。アプリが勝手にバックグラウンドで大容量通信を行うことは一切ありません。
 - **モデル保存先の一元化と完全なメモリ自動解放**:
-  - 他のモデル（SHARP, LaMa, DDColor）と同じ共通ディレクトリ（`~/Library/Application Support/SplatStereo/Models/`）に保存・運用を統一。独立プロセス（Python）として隔離実行されるため、**推論完了と同時にプロセスが終了し、使用した全メモリ（RAM/VRAM 約10〜12GB）は即座に OS へ 100% 自動返却**されます。アプリ本体のメモリを一切圧迫しません。
+  - 他のモデル（SHARP, LaMa, DDColor）と同じディレクトリ（`~/Library/Application Support/SplatStereo/Models/`、v2.3.0以降は全5アプリ共通 `~/Library/Application Support/StereoStudio/Models/` も自動探索・共有）で一元管理。独立プロセス（Python）として隔離実行されるため、**推論完了と同時にプロセスが終了し、使用した全メモリ（RAM/VRAM 約10〜12GB）は即座に OS へ 100% 自動返却**されます。アプリ本体のメモリを一切圧迫しません。
 - **生成画面 & 環境設定画面でのモデル明示**:
   - モデルファイル名・実サイズ（3.14 GB）、保存場所パス、「Finderで表示」ボタン、手動フォルダ選択ボタン、ダウンロード進捗バーを完備。
 
@@ -172,7 +178,7 @@ Appleの研究チームが開発した最新のCoreMLモデル「SHARP」およ�
   - **特徴**: 3DメガネやVRゴーグル、印刷物などの静止画ステレオ写真では、動かない被写体の輪郭を凝視するため、SHARP特有の「格子状ひび割れやトゲ」が両眼不一致の疲れを生みます。InfiniSplat は人物の顔・髪・肩・衣服の境界を陶器やフィギュアのように滑らかで緻密な連続面として復元し、圧倒的な実在感と上質さを提供します。（※手前と遠景の距離差が極端に大きい屋外風景ではSHARPを推奨）。
 - **モデルの安全な運用（完全手動ダウンロード）**:
   - InfiniSplat の重みファイル（`infinisplat_rgb.ckpt`）は約 3.14 GB と大容量のため、**「手動（ダウンロードボタン押下）」時のみ取得**されます。アプリが勝手に大容量のバックグラウンド通信を行うことは一切ありません。
-  - すべてのモデルは共通ディレクトリ（`~/Library/Application Support/SplatStereo/Models/`）で一元管理されます。
+  - SplatStereo 固有のモデル（SHARP / InfiniSplat / LaMa / DDColor）は `~/Library/Application Support/SplatStereo/Models/` で一元管理されます。v2.3.0 以降は全 5 アプリ共通フォルダ `~/Library/Application Support/StereoStudio/Models/` も自動探索し、他アプリでダウンロード済みの共通モデルを共有利用します。
 - **推論後の 100% メモリ自動返却**:
   - InfiniSplat は独立した Python サブプロセスとして隔離実行されるため、**PLY生成完了と同時にプロセスが終了し、使用した全メモリ（RAM/VRAM 約10〜12GB）が OS へ即座に 100% 自動返却**されます。アプリ本体の常駐メモリを一切圧迫しません。
 
