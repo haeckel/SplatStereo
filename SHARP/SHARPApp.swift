@@ -186,8 +186,7 @@ struct SplatStereoApp: App {
         .defaultSize(width: 1024, height: 720)
 
         WindowGroup("SplatStereo Help", id: "help") {
-            let locale = Locale.current
-            let isJapanese = locale.language.languageCode?.identifier == "ja"
+            let isJapanese = StudioDocumentationSupport.prefersJapanese()
             HelpView(isJapanese: isJapanese, fallbackAppName: "SplatStereo")
                 .preferredColorScheme(.dark)
         }
@@ -615,7 +614,8 @@ struct SplatStereoApp: App {
                     }
                     .disabled(menuModel.isPreviewing || menuModel.isExportingVideo || menuModel.isGenerating3DGS || menuModel.isBatchProcessing || menuModel.isModelLoading)
                     Button("menu_online_manual") {
-                        if let url = URL(string: "https://splatstereo.p-media.jp/docs.html") {
+                        let isJa = StudioDocumentationSupport.prefersJapanese()
+                        if let url = StudioDocumentationSupport.onlineManualURL(forAppName: "SplatStereo", isJapanese: isJa) {
                             NSWorkspace.shared.open(url)
                         }
                     }
