@@ -3479,24 +3479,17 @@ struct ContentView: View {
     }
     
     private func selectFile(mode: FileSelectMode = .all) {
-        let panel = NSOpenPanel()
-        panel.allowsMultipleSelection = false
-        panel.canChooseDirectories = false
-        panel.canChooseFiles = true
-        
+        let panelMode: SplatOpenPanelMode
         switch mode {
         case .model:
-            panel.allowedContentTypes = SplatModelExporter.supportedModelContentTypes
+            panelMode = .model
         case .project:
-            panel.allowedContentTypes = SplatModelExporter.supportedProjectContentTypes
+            panelMode = .project
         case .all:
-            panel.allowedContentTypes = SplatModelExporter.supportedModelContentTypes + SplatModelExporter.supportedProjectContentTypes
+            panelMode = .all
         }
-        
-        if panel.runModal() == .OK {
-            if let url = panel.url {
-                processDroppedURL(url, shouldReset: true)
-            }
+        if let url = SplatModelExporter.runOpenPanel(mode: panelMode) {
+            processDroppedURL(url, shouldReset: true)
         }
     }
     
@@ -3528,13 +3521,7 @@ struct ContentView: View {
     }
     
     private func relinkPLY() {
-        let panel = NSOpenPanel()
-        panel.allowsMultipleSelection = false
-        panel.canChooseDirectories = false
-        panel.canChooseFiles = true
-        panel.allowedContentTypes = SplatModelExporter.supportedModelContentTypes
-        
-        if panel.runModal() == .OK, let url = panel.url {
+        if let url = SplatModelExporter.runOpenPanel(mode: .model) {
             processDroppedURL(url, shouldReset: false)
             settings.isDirty = true
         }

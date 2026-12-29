@@ -51,9 +51,13 @@
 			<string>Alternate</string>
 			<key>LSItemContentTypes</key>
 			<array>
+				<string>org.khronos.glb</string>
 				<string>com.khronos.gltf-binary</string>
 				<string>org.khronos.gltf</string>
+				<string>com.gaussian.spz</string>
 				<string>com.nianticlabs.spz</string>
+				<string>com.gaussian.splat</string>
+				<string>com.gaussian.ksplat</string>
 				<string>public.polygon-file-format</string>
 			</array>
 		</dict>
@@ -97,7 +101,7 @@
 			<key>UTTypeDescription</key>
 			<string>glTF Binary 3D Model</string>
 			<key>UTTypeIdentifier</key>
-			<string>com.khronos.gltf-binary</string>
+			<string>org.khronos.glb</string>
 			<key>UTTypeTagSpecification</key>
 			<dict>
 				<key>public.filename-extension</key>
@@ -141,7 +145,7 @@
 			<key>UTTypeDescription</key>
 			<string>SPZ 3D Gaussian Splat</string>
 			<key>UTTypeIdentifier</key>
-			<string>com.nianticlabs.spz</string>
+			<string>com.gaussian.spz</string>
 			<key>UTTypeTagSpecification</key>
 			<dict>
 				<key>public.filename-extension</key>

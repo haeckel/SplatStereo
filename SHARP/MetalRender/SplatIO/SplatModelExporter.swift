@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import simd
 import UniformTypeIdentifiers
@@ -6,8 +7,8 @@ import UniformTypeIdentifiers
 
 public extension UTType {
     static var ply: UTType {
-        UTType("public.polygon-file-format")
-            ?? UTType(filenameExtension: "ply", conformingTo: .data)
+        UTType(filenameExtension: "ply", conformingTo: .data)
+            ?? UTType("public.polygon-file-format")
             ?? .data
     }
 
@@ -16,8 +17,8 @@ public extension UTType {
     }
 
     static var spz: UTType {
-        UTType("com.nianticlabs.spz")
-            ?? UTType(filenameExtension: "spz", conformingTo: .data)
+        UTType(filenameExtension: "spz", conformingTo: .data)
+            ?? UTType("com.gaussian.spz")
             ?? .data
     }
 
@@ -26,14 +27,14 @@ public extension UTType {
     }
 
     static var glb: UTType {
-        UTType("com.khronos.gltf-binary")
-            ?? UTType(filenameExtension: "glb", conformingTo: .data)
+        UTType(filenameExtension: "glb", conformingTo: .data)
+            ?? UTType("org.khronos.glb")
             ?? .data
     }
 
     static var gltf: UTType {
-        UTType("org.khronos.gltf")
-            ?? UTType(filenameExtension: "gltf", conformingTo: .json)
+        UTType(filenameExtension: "gltf", conformingTo: .json)
+            ?? UTType("org.khronos.gltf")
             ?? .json
     }
 
@@ -41,6 +42,25 @@ public extension UTType {
         UTType("com.okano.splatstereo.project")
             ?? UTType(filenameExtension: "ssplat", conformingTo: .data)
             ?? .data
+    }
+}
+
+public enum SplatOpenPanelMode: Sendable, Equatable {
+    case model
+    case project
+    case all
+}
+
+private final class SplatOpenPanelDelegate: NSObject, NSOpenSavePanelDelegate {
+    private let mode: SplatOpenPanelMode
+
+    init(mode: SplatOpenPanelMode) {
+        self.mode = mode
+        super.init()
+    }
+
+    func panel(_ sender: Any, shouldEnable url: URL) -> Bool {
+        SplatModelExporter.shouldEnableOpenPanelURL(url, mode: mode)
     }
 }
 
@@ -170,6 +190,10 @@ public enum SplatModelExporter {
         "ply", "splat", "spz", "ksplat", "glb", "gltf"
     ]
 
+    public static let supportedProjectExtensions: Set<String> = [
+        "ssplat", "json"
+    ]
+
     public static let metalOnly3DGSExtensions: Set<String> = [
         "glb", "gltf"
     ]
@@ -178,13 +202,79 @@ public enum SplatModelExporter {
         "ply", "splat", "spz", "ksplat", "glb", "gltf", "ssplat", "json", "splatstereo"
     ]
 
-    public static let supportedModelContentTypes: [UTType] = [
-        .ply, .splat, .spz, .ksplat, .glb, .gltf
-    ]
+    public static var supportedModelContentTypes: [UTType] {
+        var result: [UTType] = []
+        var seen = Set<String>()
+        for ext in ["ply", "splat", "spz", "ksplat", "glb", "gltf"] {
+            let candidates = UTType.types(tag: ext, tagClass: .filenameExtension, conformingTo: nil)
+            if candidates.isEmpty {
+                if let fallback = UTType(filenameExtension: ext, conformingTo: .data),
+                   seen.insert(fallback.identifier).inserted {
+                    result.append(fallback)
+                }
+            } else {
+                for t in candidates where seen.insert(t.identifier).inserted {
+                    result.append(t)
+                }
+            }
+        }
+        return result
+    }
 
     public static let supportedProjectContentTypes: [UTType] = [
         .json, .ssplatProject
     ]
+
+    /// Extension-based enablement predicate for `NSOpenPanel` delegate filtering.
+    /// Avoids LaunchServices UTI conflicts (e.g. `org.khronos.glb` vs `com.khronos.gltf-binary`,
+    /// `com.gaussian.spz` vs `com.nianticlabs.spz`) while safely handling directories, packages,
+    /// and symlinks.
+    public static func shouldEnableOpenPanelURL(_ url: URL, mode: SplatOpenPanelMode) -> Bool {
+        guard url.isFileURL else { return false }
+
+        let resolved = url.resolvingSymlinksInPath()
+        guard FileManager.default.fileExists(atPath: resolved.path) else {
+            return false
+        }
+        guard let rv = try? resolved.resourceValues(forKeys: [.isDirectoryKey, .isPackageKey]) else {
+            return false
+        }
+        if rv.isPackage == true {
+            return false
+        }
+        if rv.isDirectory == true {
+            return true
+        }
+
+        let ext = resolved.pathExtension.lowercased()
+        switch mode {
+        case .model:
+            return supported3DGSExtensions.contains(ext)
+        case .project:
+            return supportedProjectExtensions.contains(ext)
+        case .all:
+            return supported3DGSExtensions.contains(ext) || supportedProjectExtensions.contains(ext)
+        }
+    }
+
+    /// Presents a unified `NSOpenPanel` using `allowedContentTypes = []` + `NSOpenSavePanelDelegate`
+    /// so LaunchServices UTI mismatches across third-party apps never gray out valid 3DGS files.
+    @MainActor
+    public static func runOpenPanel(mode: SplatOpenPanelMode) -> URL? {
+        let panel = NSOpenPanel()
+        panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = false
+        panel.canChooseFiles = true
+        panel.allowedContentTypes = []
+
+        let delegate = SplatOpenPanelDelegate(mode: mode)
+        panel.delegate = delegate
+        let response = withExtendedLifetime(delegate) {
+            panel.runModal()
+        }
+        panel.delegate = nil
+        return (response == .OK) ? panel.url : nil
+    }
 
     public static func requiresMetalRenderer(for url: URL) -> Bool {
         metalOnly3DGSExtensions.contains(url.pathExtension.lowercased())

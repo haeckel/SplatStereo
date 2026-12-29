@@ -498,12 +498,20 @@ final class SplatStereoSmokeTests: XCTestCase {
         XCTAssertEqual(SplatExportFormat.glbSPZv2.fileExtension, "glb")
         XCTAssertEqual(SplatExportFormat.glbUncompressed.fileExtension, "glb")
 
-        XCTAssertEqual(UTType.glb.identifier, "com.khronos.gltf-binary")
-        XCTAssertEqual(UTType.gltf.identifier, "org.khronos.gltf")
-        XCTAssertEqual(UTType.spz.identifier, "com.nianticlabs.spz")
-        XCTAssertEqual(UTType.ply.identifier, "public.polygon-file-format")
+        XCTAssertEqual(UTType.glb.preferredFilenameExtension, "glb")
+        XCTAssertTrue(UTType.glb.conforms(to: .data))
+        XCTAssertEqual(UTType.gltf.preferredFilenameExtension, "gltf")
+        XCTAssertTrue(UTType.gltf.conforms(to: .data))
+        XCTAssertEqual(UTType.spz.preferredFilenameExtension, "spz")
+        XCTAssertTrue(UTType.spz.conforms(to: .data))
+        XCTAssertEqual(UTType.ply.preferredFilenameExtension, "ply")
+        XCTAssertTrue(UTType.ply.conforms(to: .data))
         XCTAssertEqual(SplatExportFormat.spzV4.utType, .spz)
+        XCTAssertEqual(SplatExportFormat.spzV4.utType.preferredFilenameExtension, "spz")
         XCTAssertEqual(SplatExportFormat.glbSPZv4.utType, .glb)
+        XCTAssertEqual(SplatExportFormat.glbSPZv4.utType.preferredFilenameExtension, "glb")
+        XCTAssertEqual(SplatExportFormat.glbSPZv2.utType.preferredFilenameExtension, "glb")
+        XCTAssertEqual(SplatExportFormat.glbUncompressed.utType.preferredFilenameExtension, "glb")
 
         XCTAssertEqual(SplatExportFormat.spzV4.spzEncodeOptions?.version, 4)
         XCTAssertNil(SplatExportFormat.spzV4.gltfWriteOptions)
@@ -595,5 +603,75 @@ final class SplatStereoSmokeTests: XCTestCase {
         } catch let err as SplatModelExportError {
             XCTAssertEqual(err, .sourceFileMissing("does_not_exist.ply"))
         }
+    }
+
+    // MARK: - 7. NSOpenPanel 拡張子ベース有効化判定（LaunchServices UTI 競合耐性）テスト
+
+    func testOpenPanelShouldEnableFiltersModelsDirectoriesPackagesAndSymlinks() throws {
+        let fm = FileManager.default
+        let tmpDir = fm.temporaryDirectory
+            .appendingPathComponent("SplatStereoOpenPanelFilter-\(UUID().uuidString)", isDirectory: true)
+        try fm.createDirectory(at: tmpDir, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: tmpDir) }
+
+        func touch(_ name: String) throws -> URL {
+            let u = tmpDir.appendingPathComponent(name)
+            try Data([0x00]).write(to: u)
+            return u
+        }
+
+        // 1. All supported 3DGS extensions (lowercase & uppercase) -> enabled in .model & .all, disabled in .project
+        let allowedModelNames = [
+            "scene.ply", "scene.splat", "scene.spz", "scene.glb", "scene.gltf", "scene.ksplat",
+            "UPPER.PLY", "UPPER.SPZ", "UPPER.GLB", "UPPER.GLTF"
+        ]
+        for name in allowedModelNames {
+            let url = try touch(name)
+            XCTAssertTrue(SplatModelExporter.shouldEnableOpenPanelURL(url, mode: .model), "\(name) should be enabled for .model")
+            XCTAssertTrue(SplatModelExporter.shouldEnableOpenPanelURL(url, mode: .all), "\(name) should be enabled for .all")
+            XCTAssertFalse(SplatModelExporter.shouldEnableOpenPanelURL(url, mode: .project), "\(name) should be disabled for .project")
+        }
+
+        // 2. Non-model files (.ssplat, .mov, .png, .heic, .txt) -> disabled in .model
+        let nonModelNames = ["proj.ssplat", "clip.mov", "photo.png", "spatial.heic", "readme.txt"]
+        for name in nonModelNames {
+            let url = try touch(name)
+            XCTAssertFalse(SplatModelExporter.shouldEnableOpenPanelURL(url, mode: .model), "\(name) should be disabled for .model")
+        }
+
+        // .ssplat and .json -> enabled in .project and .all
+        let ssplatURL = tmpDir.appendingPathComponent("proj.ssplat")
+        let jsonURL = try touch("legacy.JSON")
+        XCTAssertTrue(SplatModelExporter.shouldEnableOpenPanelURL(ssplatURL, mode: .project))
+        XCTAssertTrue(SplatModelExporter.shouldEnableOpenPanelURL(ssplatURL, mode: .all))
+        XCTAssertTrue(SplatModelExporter.shouldEnableOpenPanelURL(jsonURL, mode: .project))
+        XCTAssertFalse(SplatModelExporter.shouldEnableOpenPanelURL(jsonURL, mode: .model))
+
+        // 3. Ordinary directory -> enabled (for folder traversal)
+        let subDir = tmpDir.appendingPathComponent("SubFolder", isDirectory: true)
+        try fm.createDirectory(at: subDir, withIntermediateDirectories: true)
+        XCTAssertTrue(SplatModelExporter.shouldEnableOpenPanelURL(subDir, mode: .model))
+        XCTAssertTrue(SplatModelExporter.shouldEnableOpenPanelURL(subDir, mode: .project))
+
+        // 4. File packages (.app, .rtfd) -> disabled
+        let appPkg = tmpDir.appendingPathComponent("FakeApp.app", isDirectory: true)
+        try fm.createDirectory(at: appPkg.appendingPathComponent("Contents", isDirectory: true), withIntermediateDirectories: true)
+        XCTAssertFalse(SplatModelExporter.shouldEnableOpenPanelURL(appPkg, mode: .model), ".app package must be disabled")
+        let rtfdPkg = tmpDir.appendingPathComponent("Doc.rtfd", isDirectory: true)
+        try fm.createDirectory(at: rtfdPkg, withIntermediateDirectories: true)
+        XCTAssertFalse(SplatModelExporter.shouldEnableOpenPanelURL(rtfdPkg, mode: .model), ".rtfd package must be disabled")
+
+        // 5. Valid symlink to .glb -> enabled; broken symlink -> safely disabled
+        let validTarget = tmpDir.appendingPathComponent("scene.glb")
+        let validLink = tmpDir.appendingPathComponent("alias_link")
+        try fm.createSymbolicLink(at: validLink, withDestinationURL: validTarget)
+        XCTAssertTrue(SplatModelExporter.shouldEnableOpenPanelURL(validLink, mode: .model))
+
+        let brokenLink = tmpDir.appendingPathComponent("broken_link.glb")
+        try fm.createSymbolicLink(at: brokenLink, withDestinationURL: tmpDir.appendingPathComponent("nonexistent.glb"))
+        XCTAssertFalse(SplatModelExporter.shouldEnableOpenPanelURL(brokenLink, mode: .model))
+
+        // 6. Non-existent URL -> safely disabled
+        XCTAssertFalse(SplatModelExporter.shouldEnableOpenPanelURL(tmpDir.appendingPathComponent("ghost.glb"), mode: .model))
     }
 }
