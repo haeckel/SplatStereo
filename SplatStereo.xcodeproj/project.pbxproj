@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		D01000012A00000100000001 /* StereoStudioCore in Frameworks */ = {isa = PBXBuildFile; productRef = D01000022A00000100000001 /* StereoStudioCore */; };
+		D02000012A00000100000001 /* CZstd in Frameworks */ = {isa = PBXBuildFile; productRef = D02000022A00000100000001 /* CZstd */; };
 		1E0C943F2F8780F700980760 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 1E0C943C2F8780F700980760 /* Localizable.strings */; };
 		1E0C94412F8786F400980760 /* ModelDownloader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E0C94402F8786F400980760 /* ModelDownloader.swift */; };
 		1E0C94412F8786F40098076A /* UpdateManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E0C94402F8786F40098076A /* UpdateManager.swift */; };
@@ -49,6 +50,12 @@
 		B30009012A00000100000001 /* MetalRender/SplatIO/SplatPoint+CustomStringConvertible.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30009012A00000100000001 /* MetalRender/SplatIO/SplatPoint+CustomStringConvertible.swift */; };
 		B3000A012A00000100000001 /* MetalRender/SplatIO/SplatPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3000A012A00000100000001 /* MetalRender/SplatIO/SplatPoint.swift */; };
 		B3000B012A00000100000001 /* MetalRender/SplatIO/SplatSceneReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3000B012A00000100000001 /* MetalRender/SplatIO/SplatSceneReader.swift */; };
+		B3000B112A00000100000001 /* MetalRender/SplatIO/SplatCoordinateTransform.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3000B112A00000100000001 /* MetalRender/SplatIO/SplatCoordinateTransform.swift */; };
+		B3000B122A00000100000001 /* MetalRender/SplatIO/SPZFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3000B122A00000100000001 /* MetalRender/SplatIO/SPZFormat.swift */; };
+		B3000B132A00000100000001 /* MetalRender/SplatIO/SPZCodec.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3000B132A00000100000001 /* MetalRender/SplatIO/SPZCodec.swift */; };
+		B3000B142A00000100000001 /* MetalRender/SplatIO/SPZSceneReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3000B142A00000100000001 /* MetalRender/SplatIO/SPZSceneReader.swift */; };
+		B3000B152A00000100000001 /* MetalRender/SplatIO/SPZSceneWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3000B152A00000100000001 /* MetalRender/SplatIO/SPZSceneWriter.swift */; };
+		B3000B162A00000100000001 /* MetalRender/SplatIO/FastSPZLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3000B162A00000100000001 /* MetalRender/SplatIO/FastSPZLoader.swift */; };
 		B3000C012A00000100000001 /* MetalRender/Util/MatrixMathUtil.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3000C012A00000100000001 /* MetalRender/Util/MatrixMathUtil.swift */; };
 		B3000D012A00000100000001 /* MetalRender/MetalSplatter/Resources/AnaglyphComposite.metal in Resources */ = {isa = PBXBuildFile; fileRef = F3000D012A00000100000001 /* MetalRender/MetalSplatter/Resources/AnaglyphComposite.metal */; };
 		B3000E012A00000100000001 /* MetalRender/MetalSplatter/Resources/LookingGlassComposite.metal in Resources */ = {isa = PBXBuildFile; fileRef = F3000E012A00000100000001 /* MetalRender/MetalSplatter/Resources/LookingGlassComposite.metal */; };
@@ -84,7 +91,9 @@
 		B3002A012A00000100000001 /* MetalRender/Scene/MetalSceneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3002A012A00000100000001 /* MetalRender/Scene/MetalSceneView.swift */; };
 		B30099012A00000100000001 /* MetalRender/Util/CompatMutex.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30099012A00000100000001 /* MetalRender/Util/CompatMutex.swift */; };
 		7E0000022B00000100000001 /* SplatStereoSmokeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E0000012B00000100000001 /* SplatStereoSmokeTests.swift */; };
+		7E0000122B00000100000001 /* SPZCodecTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E0000112B00000100000001 /* SPZCodecTests.swift */; };
 		7E00000E2B00000100000001 /* StereoStudioCore in Frameworks */ = {isa = PBXBuildFile; productRef = 7E00000D2B00000100000001 /* StereoStudioCore */; };
+		7E00001E2B00000100000001 /* CZstd in Frameworks */ = {isa = PBXBuildFile; productRef = 7E00001D2B00000100000001 /* CZstd */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -164,6 +173,12 @@
 		F30009012A00000100000001 /* MetalRender/SplatIO/SplatPoint+CustomStringConvertible.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MetalRender/SplatIO/SplatPoint+CustomStringConvertible.swift"; sourceTree = "<group>"; };
 		F3000A012A00000100000001 /* MetalRender/SplatIO/SplatPoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalRender/SplatIO/SplatPoint.swift; sourceTree = "<group>"; };
 		F3000B012A00000100000001 /* MetalRender/SplatIO/SplatSceneReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalRender/SplatIO/SplatSceneReader.swift; sourceTree = "<group>"; };
+		F3000B112A00000100000001 /* MetalRender/SplatIO/SplatCoordinateTransform.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalRender/SplatIO/SplatCoordinateTransform.swift; sourceTree = "<group>"; };
+		F3000B122A00000100000001 /* MetalRender/SplatIO/SPZFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalRender/SplatIO/SPZFormat.swift; sourceTree = "<group>"; };
+		F3000B132A00000100000001 /* MetalRender/SplatIO/SPZCodec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalRender/SplatIO/SPZCodec.swift; sourceTree = "<group>"; };
+		F3000B142A00000100000001 /* MetalRender/SplatIO/SPZSceneReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalRender/SplatIO/SPZSceneReader.swift; sourceTree = "<group>"; };
+		F3000B152A00000100000001 /* MetalRender/SplatIO/SPZSceneWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalRender/SplatIO/SPZSceneWriter.swift; sourceTree = "<group>"; };
+		F3000B162A00000100000001 /* MetalRender/SplatIO/FastSPZLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalRender/SplatIO/FastSPZLoader.swift; sourceTree = "<group>"; };
 		F3000C012A00000100000001 /* MetalRender/Util/MatrixMathUtil.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalRender/Util/MatrixMathUtil.swift; sourceTree = "<group>"; };
 		F3000D012A00000100000001 /* MetalRender/MetalSplatter/Resources/AnaglyphComposite.metal */ = {isa = PBXFileReference; lastKnownFileType = text; path = MetalRender/MetalSplatter/Resources/AnaglyphComposite.metal; sourceTree = "<group>"; };
 		F3000E012A00000100000001 /* MetalRender/MetalSplatter/Resources/LookingGlassComposite.metal */ = {isa = PBXFileReference; lastKnownFileType = text; path = MetalRender/MetalSplatter/Resources/LookingGlassComposite.metal; sourceTree = "<group>"; };
@@ -199,6 +214,7 @@
 		F3002A012A00000100000001 /* MetalRender/Scene/MetalSceneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalRender/Scene/MetalSceneView.swift; sourceTree = "<group>"; };
 		F30099012A00000100000001 /* MetalRender/Util/CompatMutex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalRender/Util/CompatMutex.swift; sourceTree = "<group>"; };
 		7E0000012B00000100000001 /* SplatStereoSmokeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplatStereoSmokeTests.swift; sourceTree = "<group>"; };
+		7E0000112B00000100000001 /* SPZCodecTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SPZCodecTests.swift; sourceTree = "<group>"; };
 		7E0000032B00000100000001 /* SplatStereoTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SplatStereoTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -208,6 +224,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				D01000012A00000100000001 /* StereoStudioCore in Frameworks */,
+				D02000012A00000100000001 /* CZstd in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -216,6 +233,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				7E00000E2B00000100000001 /* StereoStudioCore in Frameworks */,
+				7E00001E2B00000100000001 /* CZstd in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -267,6 +285,12 @@
 				F30009012A00000100000001 /* MetalRender/SplatIO/SplatPoint+CustomStringConvertible.swift */,
 				F3000A012A00000100000001 /* MetalRender/SplatIO/SplatPoint.swift */,
 				F3000B012A00000100000001 /* MetalRender/SplatIO/SplatSceneReader.swift */,
+				F3000B112A00000100000001 /* MetalRender/SplatIO/SplatCoordinateTransform.swift */,
+				F3000B122A00000100000001 /* MetalRender/SplatIO/SPZFormat.swift */,
+				F3000B132A00000100000001 /* MetalRender/SplatIO/SPZCodec.swift */,
+				F3000B142A00000100000001 /* MetalRender/SplatIO/SPZSceneReader.swift */,
+				F3000B152A00000100000001 /* MetalRender/SplatIO/SPZSceneWriter.swift */,
+				F3000B162A00000100000001 /* MetalRender/SplatIO/FastSPZLoader.swift */,
 				F3000C012A00000100000001 /* MetalRender/Util/MatrixMathUtil.swift */,
 				F3000D012A00000100000001 /* MetalRender/MetalSplatter/Resources/AnaglyphComposite.metal */,
 				F3000E012A00000100000001 /* MetalRender/MetalSplatter/Resources/LookingGlassComposite.metal */,
@@ -336,6 +360,7 @@
 			isa = PBXGroup;
 			children = (
 				7E0000012B00000100000001 /* SplatStereoSmokeTests.swift */,
+				7E0000112B00000100000001 /* SPZCodecTests.swift */,
 			);
 			path = SplatStereoTests;
 			sourceTree = "<group>";
@@ -375,6 +400,7 @@
 			name = SplatStereo;
 			packageProductDependencies = (
 				D01000022A00000100000001 /* StereoStudioCore */,
+				D02000022A00000100000001 /* CZstd */,
 			);
 			productName = SHARP;
 			productReference = A10000012A00000100000001 /* SplatStereo.app */;
@@ -396,6 +422,7 @@
 			name = SplatStereoTests;
 			packageProductDependencies = (
 				7E00000D2B00000100000001 /* StereoStudioCore */,
+				7E00001D2B00000100000001 /* CZstd */,
 			);
 			productName = SplatStereoTests;
 			productReference = 7E0000032B00000100000001 /* SplatStereoTests.xctest */;
@@ -433,6 +460,7 @@
 			mainGroup = G10000012A00000100000001;
 			packageReferences = (
 				D01000042A00000100000001 /* XCLocalSwiftPackageReference "../StereoStudioCore" */,
+				D02000042A00000100000001 /* XCLocalSwiftPackageReference "Packages/CZstd" */,
 			);
 			productRefGroup = F10000062A00000100000001 /* Products */;
 			projectDirPath = "";
@@ -506,6 +534,12 @@
 				B30009012A00000100000001 /* MetalRender/SplatIO/SplatPoint+CustomStringConvertible.swift in Sources */,
 				B3000A012A00000100000001 /* MetalRender/SplatIO/SplatPoint.swift in Sources */,
 				B3000B012A00000100000001 /* MetalRender/SplatIO/SplatSceneReader.swift in Sources */,
+				B3000B112A00000100000001 /* MetalRender/SplatIO/SplatCoordinateTransform.swift in Sources */,
+				B3000B122A00000100000001 /* MetalRender/SplatIO/SPZFormat.swift in Sources */,
+				B3000B132A00000100000001 /* MetalRender/SplatIO/SPZCodec.swift in Sources */,
+				B3000B142A00000100000001 /* MetalRender/SplatIO/SPZSceneReader.swift in Sources */,
+				B3000B152A00000100000001 /* MetalRender/SplatIO/SPZSceneWriter.swift in Sources */,
+				B3000B162A00000100000001 /* MetalRender/SplatIO/FastSPZLoader.swift in Sources */,
 				B3000C012A00000100000001 /* MetalRender/Util/MatrixMathUtil.swift in Sources */,
 				B30014012A00000100000001 /* MetalRender/MetalSplatter/Sources/EncodedSplatPoint.swift in Sources */,
 				B30015012A00000100000001 /* MetalRender/MetalSplatter/Sources/MTLBufferPool.swift in Sources */,
@@ -556,6 +590,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				7E0000022B00000100000001 /* SplatStereoSmokeTests.swift in Sources */,
+				7E0000122B00000100000001 /* SPZCodecTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -924,6 +959,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = "../StereoStudioCore";
 		};
+		D02000042A00000100000001 /* XCLocalSwiftPackageReference "Packages/CZstd" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "Packages/CZstd";
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -932,10 +971,20 @@
 			package = D01000042A00000100000001 /* XCLocalSwiftPackageReference "../StereoStudioCore" */;
 			productName = StereoStudioCore;
 		};
+		D02000022A00000100000001 /* CZstd */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D02000042A00000100000001 /* XCLocalSwiftPackageReference "Packages/CZstd" */;
+			productName = CZstd;
+		};
 		7E00000D2B00000100000001 /* StereoStudioCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = D01000042A00000100000001 /* XCLocalSwiftPackageReference "../StereoStudioCore" */;
 			productName = StereoStudioCore;
+		};
+		7E00001D2B00000100000001 /* CZstd */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D02000042A00000100000001 /* XCLocalSwiftPackageReference "Packages/CZstd" */;
+			productName = CZstd;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

@@ -383,10 +383,23 @@ public class MetalSceneRenderer: NSObject, MTKViewDelegate {
                                       maxViewCount: 2,
                                       maxSimultaneousRenders: MetalSceneConstants.maxSimultaneousRenders)
 
-        // 1. 高速ダイレクトバイナリ PLY リーダー（Fast Path）の試行
-        // 1,600万回の中間enum・多重構造体アロケーションを完全撤廃し、約15〜50msでダイレクト展開
+        // 1. 高速ダイレクトリーダー（Fast Path: SPZ v1-v4 / バイナリ PLY）の試行
+        // 1,600万回の中間enum・多重構造体アロケーションを完全撤廃し、ダイレクト展開
         do {
-            if let fastResult = try FastSplatPLYReader.tryFastLoad(from: model, device: device) {
+            if let fastSPZ = try FastSPZLoader.tryFastLoad(from: model, device: device) {
+                let tFast = CFAbsoluteTimeGetCurrent()
+                print("[Metal-Load] ⚡️ Fast SPZ load succeeded (\(fastSPZ.chunk.splatCount) points, SH\(fastSPZ.chunk.shDegree.rawValue)) in \(String(format: "%.3f", tFast - t0))s")
+                self.modelBoundingBox = fastSPZ.boundingBox
+
+                attachSortCompletionRedrawHandler(to: splat)
+                await splat.addChunk(fastSPZ.chunk, sortByLocality: false)
+                splatRenderer = splat
+                metalKitView.needsDisplay = true
+
+                let tTotal = CFAbsoluteTimeGetCurrent()
+                print("[Metal-Load] ⚡️ Total load time (Fast SPZ Path): \(String(format: "%.3f", tTotal - t0))s")
+                return
+            } else if let fastResult = try FastSplatPLYReader.tryFastLoad(from: model, device: device) {
                 let tFast = CFAbsoluteTimeGetCurrent()
                 print("[Metal-Load] ⚡️ Fast direct load succeeded (\(fastResult.chunk.splatCount) points) in \(String(format: "%.3f", tFast - t0))s")
                 self.modelBoundingBox = fastResult.boundingBox
@@ -400,7 +413,7 @@ public class MetalSceneRenderer: NSObject, MTKViewDelegate {
                 print("[Metal-Load] ⚡️ Total load time (Fast Path): \(String(format: "%.3f", tTotal - t0))s")
                 return
             } else {
-                print("[Metal-Load] ℹ️ Fast direct load skipped (non-binary or non-standard PLY). Falling back...")
+                print("[Metal-Load] ℹ️ Fast direct load skipped (non-binary or non-standard PLY/SPZ). Falling back...")
             }
         } catch {
             print("[Metal-Load] ⚠️ Fast direct load error: \(error). Falling back...")
