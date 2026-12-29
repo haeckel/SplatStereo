@@ -383,7 +383,7 @@ public class MetalSceneRenderer: NSObject, MTKViewDelegate {
                                       maxViewCount: 2,
                                       maxSimultaneousRenders: MetalSceneConstants.maxSimultaneousRenders)
 
-        // 1. 高速ダイレクトリーダー（Fast Path: SPZ v1-v4 / バイナリ PLY）の試行
+        // 1. 高速ダイレクトリーダー（Fast Path: SPZ v1-v4 / SPZ圧縮 glTF / バイナリ PLY）の試行
         // 1,600万回の中間enum・多重構造体アロケーションを完全撤廃し、ダイレクト展開
         do {
             if let fastSPZ = try FastSPZLoader.tryFastLoad(from: model, device: device) {
@@ -398,6 +398,19 @@ public class MetalSceneRenderer: NSObject, MTKViewDelegate {
 
                 let tTotal = CFAbsoluteTimeGetCurrent()
                 print("[Metal-Load] ⚡️ Total load time (Fast SPZ Path): \(String(format: "%.3f", tTotal - t0))s")
+                return
+            } else if let fastGLTF = try GLTFGaussianSplatReader.tryFastLoad(from: model, device: device) {
+                let tFast = CFAbsoluteTimeGetCurrent()
+                print("[Metal-Load] ⚡️ Fast glTF-SPZ load succeeded (\(fastGLTF.chunk.splatCount) points, SH\(fastGLTF.chunk.shDegree.rawValue)) in \(String(format: "%.3f", tFast - t0))s")
+                self.modelBoundingBox = fastGLTF.boundingBox
+
+                attachSortCompletionRedrawHandler(to: splat)
+                await splat.addChunk(fastGLTF.chunk, sortByLocality: false)
+                splatRenderer = splat
+                metalKitView.needsDisplay = true
+
+                let tTotal = CFAbsoluteTimeGetCurrent()
+                print("[Metal-Load] ⚡️ Total load time (Fast glTF-SPZ Path): \(String(format: "%.3f", tTotal - t0))s")
                 return
             } else if let fastResult = try FastSplatPLYReader.tryFastLoad(from: model, device: device) {
                 let tFast = CFAbsoluteTimeGetCurrent()
