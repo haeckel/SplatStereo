@@ -1,7 +1,9 @@
 import CoreGraphics
 import Foundation
 import ImageIO
+import simd
 import StereoStudioCore
+import UniformTypeIdentifiers
 import XCTest
 @testable import SplatStereo
 
@@ -174,6 +176,20 @@ final class SplatStereoSmokeTests: XCTestCase {
             "menu_load_project",
             "menu_save_project",
             "toolbar_zone_project",
+            "menu_export_3dgs",
+            "export_3dgs_panel_title",
+            "export_3dgs_format_label",
+            "export_3dgs_format_spz_v4",
+            "export_3dgs_format_glb_spz_v4",
+            "export_3dgs_format_glb_spz_v2",
+            "export_3dgs_format_glb_uncompressed",
+            "export_3dgs_in_progress",
+            "export_3dgs_completed_fmt %@ %lld %@",
+            "err_export_3dgs_failed %@",
+            "err_export_3dgs_source_missing %@",
+            "err_export_3dgs_unsupported_source %@",
+            "err_export_3dgs_empty_scene",
+            "err_gltf_requires_metal",
         ]
         var enVals: [String: String] = [:]
         var jaVals: [String: String] = [:]
@@ -342,5 +358,242 @@ final class SplatStereoSmokeTests: XCTestCase {
         XCTAssertEqual(roundTripped.settings.dfwMode, 1)
         XCTAssertEqual(roundTripped.settings.stereoPopOutRatio ?? 0.0, 0.1, accuracy: 1e-6)
         XCTAssertEqual(roundTripped.settings.isSwapped, true)
+    }
+
+    // MARK: - 5. .ssplat (ProjectData) .spz / .glb / .gltf 往復互換テスト
+
+    func testProjectDataRoundTripWithSPZGLBandGLTFPaths() throws {
+        let baseSettings = ProjectSettings(
+            stereoMode: 4,
+            focus: -24.0,
+            depth: 12.0,
+            roll: 0.0,
+            bgMode: 0,
+            backgroundColor: "#000000FF",
+            backgroundColorBottom: "#333333FF",
+            displayMode: 0,
+            stereoBorderSize: 2.0,
+            stereoBorderColor: "#000000FF",
+            fov: 35.0,
+            isSwapped: false,
+            modelOffset: 0.0,
+            modelOffsetX: 0.0,
+            modelOffsetY: 0.0,
+            modelScale: 1.0,
+            lightingEnabled: false,
+            lightAzimuth: 45.0,
+            lightElevation: 50.0,
+            lightIntensity: 2.10
+        )
+
+        let modelPaths = [
+            "/tmp/archive/classic_scene.ply",
+            "/tmp/archive/compressed_scene.spz",
+            "/tmp/archive/gltf_binary_scene.glb",
+            "/tmp/archive/gltf_json_scene.gltf",
+        ]
+
+        for path in modelPaths {
+            let project = ProjectData(
+                plyPath: path,
+                bookmarks: [],
+                settings: baseSettings,
+                exportPreset: "bookmark",
+                exportDuration: 5.0,
+                exportRepeats: 1,
+                isSmoothTransition: true,
+                isPlayContinuously: true,
+                isLoopSequence: true,
+                exportFrameDrop: 60,
+                useFrameDrop: false
+            )
+            let encoded = try JSONEncoder().encode(project)
+            let jsonString = try XCTUnwrap(String(data: encoded, encoding: .utf8))
+            XCTAssertTrue(jsonString.contains("\"plyPath\""), "既存 .ssplat JSON キー plyPath が維持されるべき")
+
+            let decoded = try JSONDecoder().decode(ProjectData.self, from: encoded)
+            XCTAssertEqual(decoded.plyPath, path)
+        }
+    }
+
+    // MARK: - 6. 3DGS 書き出し形式オプション ＆ 一時 PLY → SPZ/GLB 変換・再読込スモークテスト
+
+    private func makeBinarySHARPCompatiblePLY(vertexCount: Int, includeSH1: Bool) -> Data {
+        var header = """
+        ply
+        format binary_little_endian 1.0
+        element vertex \(vertexCount)
+        property float x
+        property float y
+        property float z
+        property float f_dc_0
+        property float f_dc_1
+        property float f_dc_2
+        """
+        if includeSH1 {
+            for k in 0..<9 {
+                header += "\nproperty float f_rest_\(k)"
+            }
+        }
+        header += """
+
+        property float opacity
+        property float scale_0
+        property float scale_1
+        property float scale_2
+        property float rot_0
+        property float rot_1
+        property float rot_2
+        property float rot_3
+        element extrinsic 16
+        property float extrinsic
+        element version 3
+        property uchar version
+        end_header\n
+        """
+
+        var data = Data(header.utf8)
+        func appendF32(_ v: Float) {
+            var bits = v.bitPattern.littleEndian
+            withUnsafeBytes(of: &bits) { data.append(contentsOf: $0) }
+        }
+
+        for i in 0..<vertexCount {
+            let t = Float(i) / Float(max(1, vertexCount - 1))
+            appendF32((t - 0.5) * 2.0) // x
+            appendF32(0.25 - t * 0.5)  // y
+            appendF32(1.5 + t)         // z
+            appendF32(0.4 - t * 0.6)   // f_dc_0
+            appendF32(-0.2 + t * 0.4)  // f_dc_1
+            appendF32(0.1)             // f_dc_2
+            if includeSH1 {
+                // Channel-major: R0, R1, R2, G0, G1, G2, B0, B1, B2
+                let rVals: [Float] = [0.12, -0.08, 0.05]
+                let gVals: [Float] = [-0.06, 0.14, -0.04]
+                let bVals: [Float] = [0.03, 0.07, -0.11]
+                for v in rVals + gVals + bVals { appendF32(v) }
+            }
+            appendF32(1.2)   // opacity logit
+            appendF32(-3.5)  // scale_0
+            appendF32(-3.8)  // scale_1
+            appendF32(-4.1)  // scale_2
+            // Unit quaternion (w, x, y, z)
+            let q = simd_normalize(SIMD4<Float>(0.15, -0.25, 0.35, 0.88))
+            appendF32(q.w)
+            appendF32(q.x)
+            appendF32(q.y)
+            appendF32(q.z)
+        }
+        // Trailing SHARP-style non-vertex footer elements (must be safely ignored)
+        for _ in 0..<16 { appendF32(1.0) }
+        data.append(contentsOf: [UInt8(1), UInt8(0), UInt8(0)])
+        return data
+    }
+
+    func testSplatExportFormatsAndTemporaryPLYConversionRoundTrip() async throws {
+        // 1. UTType & Format definitions & Metal renderer requirement checks
+        XCTAssertEqual(SplatExportFormat.allCases.count, 4)
+        XCTAssertEqual(SplatExportFormat.spzV4.fileExtension, "spz")
+        XCTAssertEqual(SplatExportFormat.glbSPZv4.fileExtension, "glb")
+        XCTAssertEqual(SplatExportFormat.glbSPZv2.fileExtension, "glb")
+        XCTAssertEqual(SplatExportFormat.glbUncompressed.fileExtension, "glb")
+
+        XCTAssertEqual(UTType.glb.identifier, "com.khronos.gltf-binary")
+        XCTAssertEqual(UTType.gltf.identifier, "org.khronos.gltf")
+        XCTAssertEqual(UTType.spz.identifier, "com.nianticlabs.spz")
+        XCTAssertEqual(UTType.ply.identifier, "public.polygon-file-format")
+        XCTAssertEqual(SplatExportFormat.spzV4.utType, .spz)
+        XCTAssertEqual(SplatExportFormat.glbSPZv4.utType, .glb)
+
+        XCTAssertEqual(SplatExportFormat.spzV4.spzEncodeOptions?.version, 4)
+        XCTAssertNil(SplatExportFormat.spzV4.gltfWriteOptions)
+        XCTAssertEqual(SplatExportFormat.glbSPZv4.gltfWriteOptions?.compression, .spz(version: 4, flavor: .spz2))
+        XCTAssertEqual(SplatExportFormat.glbSPZv2.gltfWriteOptions?.compression, .spz(version: 2, flavor: .spz2))
+        XCTAssertEqual(SplatExportFormat.glbUncompressed.gltfWriteOptions?.compression, .uncompressed)
+
+        XCTAssertTrue(SplatModelExporter.requiresMetalRenderer(for: URL(fileURLWithPath: "/tmp/a.glb")))
+        XCTAssertTrue(SplatModelExporter.requiresMetalRenderer(for: URL(fileURLWithPath: "/tmp/a.GLTF")))
+        XCTAssertFalse(SplatModelExporter.requiresMetalRenderer(for: URL(fileURLWithPath: "/tmp/a.ply")))
+        XCTAssertFalse(SplatModelExporter.requiresMetalRenderer(for: URL(fileURLWithPath: "/tmp/a.spz")))
+        XCTAssertTrue(SplatModelExporter.supportedDropExtensions.contains("glb"))
+        XCTAssertTrue(SplatModelExporter.supportedDropExtensions.contains("gltf"))
+        XCTAssertTrue(SplatModelExporter.supportedDropExtensions.contains("spz"))
+        XCTAssertTrue(SplatModelExporter.supportedDropExtensions.contains("ssplat"))
+
+        let sampleSrc = URL(fileURLWithPath: "/tmp/my_portrait.ply")
+        XCTAssertEqual(SplatExportFormat.spzV4.defaultFileName(forSourceURL: sampleSrc), "my_portrait.spz")
+        XCTAssertEqual(SplatExportFormat.glbSPZv4.defaultFileName(forSourceURL: sampleSrc), "my_portrait.glb")
+
+        // 2. Temporary SHARP-compatible binary PLY (with trailing non-vertex elements + SH1) -> all 4 formats -> reload
+        let tmpDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("SplatStereoExportSmoke-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: tmpDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tmpDir) }
+
+        let binarySH1PLYURL = tmpDir.appendingPathComponent("sharp_sh1.ply")
+        try makeBinarySHARPCompatiblePLY(vertexCount: 32, includeSH1: true).write(to: binarySH1PLYURL)
+
+        let baselinePoints = try await SplatModelExporter.loadPoints(from: binarySH1PLYURL)
+        XCTAssertEqual(baselinePoints.count, 32)
+        XCTAssertEqual(baselinePoints[0].color.shDegree, .sh1)
+        // Verify channel-major f_rest was correctly interleaved to RGB
+        let shCoeffs = baselinePoints[0].color.asSphericalHarmonicFloat
+        XCTAssertEqual(shCoeffs[1].x, 0.12, accuracy: 1e-5)
+        XCTAssertEqual(shCoeffs[1].y, -0.06, accuracy: 1e-5)
+        XCTAssertEqual(shCoeffs[1].z, 0.03, accuracy: 1e-5)
+
+        for format in SplatExportFormat.allCases {
+            let outURL = tmpDir.appendingPathComponent("exported_\(format.rawValue).\(format.fileExtension)")
+            let result = try await SplatModelExporter.export(from: binarySH1PLYURL, to: outURL, format: format)
+            XCTAssertEqual(result.pointCount, 32)
+            XCTAssertEqual(result.shDegree, 1)
+            XCTAssertGreaterThan(result.outputByteCount, 0)
+            XCTAssertTrue(FileManager.default.fileExists(atPath: outURL.path))
+
+            let reloaded = try await AutodetectSceneReader(outURL).readAll()
+            XCTAssertEqual(reloaded.count, 32)
+            let posTol: Float = (format == .glbUncompressed) ? 1e-5 : 1e-3
+            XCTAssertLessThan(simd_distance(reloaded[0].position, baselinePoints[0].position), posTol)
+            XCTAssertEqual(reloaded[0].color.shDegree, .sh1)
+
+            if format == .spzV4 {
+                let hdr = try SPZCodec.inspectHeader(from: Data(contentsOf: outURL))
+                XCTAssertEqual(hdr.version, 4)
+            } else {
+                let meta = try GLTFGaussianSplatReader.inspectMetadata(Data(contentsOf: outURL))
+                XCTAssertEqual(meta.pointCount, 32)
+                XCTAssertEqual(meta.shDegree, 1)
+                if format == .glbUncompressed {
+                    XCTAssertNil(meta.spzCompressionExtension)
+                } else {
+                    XCTAssertEqual(meta.spzCompressionExtension, GLTFGaussianSplatConstants.spz2ExtensionName)
+                }
+            }
+        }
+
+        // 3. Error guards (.ksplat unsupported source & missing source file)
+        let ksplatURL = tmpDir.appendingPathComponent("legacy.ksplat")
+        try Data([0x01, 0x02, 0x03]).write(to: ksplatURL)
+        do {
+            _ = try await SplatModelExporter.export(
+                from: ksplatURL,
+                to: tmpDir.appendingPathComponent("out.spz"),
+                format: .spzV4
+            )
+            XCTFail(".ksplat export should throw unsupportedSourceFormat")
+        } catch let err as SplatModelExportError {
+            XCTAssertEqual(err, .unsupportedSourceFormat(".ksplat"))
+        }
+
+        do {
+            _ = try await SplatModelExporter.export(
+                from: tmpDir.appendingPathComponent("does_not_exist.ply"),
+                to: tmpDir.appendingPathComponent("out2.spz"),
+                format: .spzV4
+            )
+            XCTFail("Missing source file should throw sourceFileMissing")
+        } catch let err as SplatModelExportError {
+            XCTAssertEqual(err, .sourceFileMissing("does_not_exist.ply"))
+        }
     }
 }

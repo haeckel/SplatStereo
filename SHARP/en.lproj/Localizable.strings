@@ -376,7 +376,7 @@
 
 /* Interactive Tutorial Popovers */
 "tutorial_step1_title" = "Import Source";
-"tutorial_step1_detail" = "In SplatStereo, you can import various 3DGS files (.ply, .splat, .spz, .ksplat). However, for optimal performance and compatibility, we highly recommend using .ply files generated directly by this app.\n\n[How to Operate]\n1. Simply drag and drop your 3DGS files directly into this window.\n2. Or, click the 'Load' button in the toolbar or click below to choose a file.";
+"tutorial_step1_detail" = "In SplatStereo, you can import various 3DGS files (.ply, .splat, .spz, .glb, .gltf, .ksplat). However, for optimal performance and compatibility, we highly recommend using .ply files generated directly by this app.\n\n[How to Operate]\n1. Simply drag and drop your 3DGS files directly into this window.\n2. Or, click the 'Load' button in the toolbar or click below to choose a file.";
 "tutorial_step1_action" = "Open 3DGS File...";
 
 "tutorial_step2_title" = "AI Scene Studio";
@@ -619,3 +619,19 @@
 "toast_studio_preset_pasted" = "Applied Stereo & Look preset from clipboard";
 "toast_studio_preset_empty" = "No valid Stereo Studio preset found on clipboard";
 "toast_rgbd_imported" = "Extracted left RGB color image from RGB+D image";
+
+/* 3DGS Model Export & glTF Support */
+"menu_export_3dgs" = "Export 3DGS Model...";
+"export_3dgs_panel_title" = "Export 3DGS Model";
+"export_3dgs_format_label" = "Format:";
+"export_3dgs_format_spz_v4" = "SPZ v4 (.spz) — Smallest (ZSTD)";
+"export_3dgs_format_glb_spz_v4" = "glTF Binary (.glb) — SPZ v4 Compressed";
+"export_3dgs_format_glb_spz_v2" = "glTF Binary (.glb) — SPZ v2 Compatible (Gzip)";
+"export_3dgs_format_glb_uncompressed" = "glTF Binary (.glb) — Uncompressed (KHR_gaussian_splatting)";
+"export_3dgs_in_progress" = "Exporting 3DGS model...";
+"export_3dgs_completed_fmt %@ %lld %@" = "Exported %@ (%lld pts, %@)";
+"err_export_3dgs_failed %@" = "Failed to export 3DGS model: %@";
+"err_export_3dgs_source_missing %@" = "Source 3DGS file not found: %@";
+"err_export_3dgs_unsupported_source %@" = "Exporting from %@ files is not supported.";
+"err_export_3dgs_empty_scene" = "The loaded 3DGS model contains no splats.";
+"err_gltf_requires_metal" = "glTF (.glb / .gltf) models require the Metal renderer. Please enable 'Use Metal Renderer' in Settings > General.";

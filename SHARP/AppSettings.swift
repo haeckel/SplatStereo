@@ -120,6 +120,7 @@ class AppSettings: ObservableObject, StereoErgonomicsSettings, StudioPresetCoreS
     @Published var hasBookmarks: Bool = false
     @Published var isPreviewing: Bool = false
     @Published var isExportingVideo: Bool = false
+    @Published var isExporting3DGS: Bool = false
     @Published var isGenerating3DGS: Bool = false
     @Published var isBatchProcessing: Bool = false
     @Published var canUndo: Bool = false

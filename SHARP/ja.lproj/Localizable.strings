@@ -376,7 +376,7 @@
 
 /* Interactive Tutorial Popovers */
 "tutorial_step1_title" = "素材の読み込み";
-"tutorial_step1_detail" = "SplatStereoでは、様々な3DGS形式（.ply、.splat、.spz、.ksplat）を読み込むことができますが、最大限のパフォーマンスと最適化のため、本アプリで生成された .ply ファイルのご利用を推奨しています。\n\n【操作方法】\n1. 3Dファイルをこのウインドウに直接ドラッグ＆ドロップします。\n2. または、上部メニューの「読み込む」ボタン、もしくは下のボタンからファイルを選択して読み込みます。";
+"tutorial_step1_detail" = "SplatStereoでは、様々な3DGS形式（.ply、.splat、.spz、.glb、.gltf、.ksplat）を読み込むことができますが、最大限のパフォーマンスと最適化のため、本アプリで生成された .ply ファイルのご利用を推奨しています。\n\n【操作方法】\n1. 3Dファイルをこのウインドウに直接ドラッグ＆ドロップします。\n2. または、上部メニューの「読み込む」ボタン、もしくは下のボタンからファイルを選択して読み込みます。";
 "tutorial_step1_action" = "3DGSファイルを開く…";
 
 "tutorial_step2_title" = "AI空間生成";
@@ -619,3 +619,19 @@
 "toast_studio_preset_pasted" = "ステレオ・表示設定を貼り付けました";
 "toast_studio_preset_empty" = "クリップボードに有効な Stereo Studio 設定がありません";
 "toast_rgbd_imported" = "RGB+D 画像から左側のカラー画像を抽出しました";
+
+/* 3DGS Model Export & glTF Support */
+"menu_export_3dgs" = "3DGSモデルを書き出し...";
+"export_3dgs_panel_title" = "3DGSモデルの書き出し";
+"export_3dgs_format_label" = "形式:";
+"export_3dgs_format_spz_v4" = "SPZ v4 (.spz) — 最小サイズ (ZSTD)";
+"export_3dgs_format_glb_spz_v4" = "glTF バイナリ (.glb) — SPZ v4 圧縮";
+"export_3dgs_format_glb_spz_v2" = "glTF バイナリ (.glb) — SPZ v2 互換 (Gzip)";
+"export_3dgs_format_glb_uncompressed" = "glTF バイナリ (.glb) — 未圧縮 (KHR_gaussian_splatting)";
+"export_3dgs_in_progress" = "3DGSモデルを書き出し中...";
+"export_3dgs_completed_fmt %@ %lld %@" = "%@ を書き出しました（%lld 点 / %@）";
+"err_export_3dgs_failed %@" = "3DGSモデルの書き出しに失敗しました: %@";
+"err_export_3dgs_source_missing %@" = "元の3DGSファイルが見つかりません: %@";
+"err_export_3dgs_unsupported_source %@" = "%@ 形式からのモデル書き出しには対応していません。";
+"err_export_3dgs_empty_scene" = "読み込まれている3DGSモデルにスプラットが含まれていません。";
+"err_gltf_requires_metal" = "glTF（.glb / .gltf）モデルは Metal レンダラーでのみ表示できます。設定 ＞ 一般 で「Metal レンダラーを使用」をオンにしてください。";

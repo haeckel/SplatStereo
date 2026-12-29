@@ -148,7 +148,7 @@ private class CustomScrollableMTKView: MTKView {
             return []
         }
         let ext = first.pathExtension.lowercased()
-        if ext == "ply" || ext == "splatstereo" {
+        if SplatModelExporter.supportedDropExtensions.contains(ext) {
             return .copy
         }
         return []

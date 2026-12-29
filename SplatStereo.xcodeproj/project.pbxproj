@@ -59,6 +59,7 @@
 		B3000B172A00000100000001 /* MetalRender/SplatIO/GLTFGaussianSplatFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3000B172A00000100000001 /* MetalRender/SplatIO/GLTFGaussianSplatFormat.swift */; };
 		B3000B182A00000100000001 /* MetalRender/SplatIO/GLTFGaussianSplatReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3000B182A00000100000001 /* MetalRender/SplatIO/GLTFGaussianSplatReader.swift */; };
 		B3000B192A00000100000001 /* MetalRender/SplatIO/GLTFGaussianSplatWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3000B192A00000100000001 /* MetalRender/SplatIO/GLTFGaussianSplatWriter.swift */; };
+		B3000B1A2A00000100000001 /* MetalRender/SplatIO/SplatModelExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3000B1A2A00000100000001 /* MetalRender/SplatIO/SplatModelExporter.swift */; };
 		B3000C012A00000100000001 /* MetalRender/Util/MatrixMathUtil.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3000C012A00000100000001 /* MetalRender/Util/MatrixMathUtil.swift */; };
 		B3000D012A00000100000001 /* MetalRender/MetalSplatter/Resources/AnaglyphComposite.metal in Resources */ = {isa = PBXBuildFile; fileRef = F3000D012A00000100000001 /* MetalRender/MetalSplatter/Resources/AnaglyphComposite.metal */; };
 		B3000E012A00000100000001 /* MetalRender/MetalSplatter/Resources/LookingGlassComposite.metal in Resources */ = {isa = PBXBuildFile; fileRef = F3000E012A00000100000001 /* MetalRender/MetalSplatter/Resources/LookingGlassComposite.metal */; };
@@ -186,6 +187,7 @@
 		F3000B172A00000100000001 /* MetalRender/SplatIO/GLTFGaussianSplatFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalRender/SplatIO/GLTFGaussianSplatFormat.swift; sourceTree = "<group>"; };
 		F3000B182A00000100000001 /* MetalRender/SplatIO/GLTFGaussianSplatReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalRender/SplatIO/GLTFGaussianSplatReader.swift; sourceTree = "<group>"; };
 		F3000B192A00000100000001 /* MetalRender/SplatIO/GLTFGaussianSplatWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalRender/SplatIO/GLTFGaussianSplatWriter.swift; sourceTree = "<group>"; };
+		F3000B1A2A00000100000001 /* MetalRender/SplatIO/SplatModelExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalRender/SplatIO/SplatModelExporter.swift; sourceTree = "<group>"; };
 		F3000C012A00000100000001 /* MetalRender/Util/MatrixMathUtil.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalRender/Util/MatrixMathUtil.swift; sourceTree = "<group>"; };
 		F3000D012A00000100000001 /* MetalRender/MetalSplatter/Resources/AnaglyphComposite.metal */ = {isa = PBXFileReference; lastKnownFileType = text; path = MetalRender/MetalSplatter/Resources/AnaglyphComposite.metal; sourceTree = "<group>"; };
 		F3000E012A00000100000001 /* MetalRender/MetalSplatter/Resources/LookingGlassComposite.metal */ = {isa = PBXFileReference; lastKnownFileType = text; path = MetalRender/MetalSplatter/Resources/LookingGlassComposite.metal; sourceTree = "<group>"; };
@@ -302,6 +304,7 @@
 				F3000B172A00000100000001 /* MetalRender/SplatIO/GLTFGaussianSplatFormat.swift */,
 				F3000B182A00000100000001 /* MetalRender/SplatIO/GLTFGaussianSplatReader.swift */,
 				F3000B192A00000100000001 /* MetalRender/SplatIO/GLTFGaussianSplatWriter.swift */,
+				F3000B1A2A00000100000001 /* MetalRender/SplatIO/SplatModelExporter.swift */,
 				F3000C012A00000100000001 /* MetalRender/Util/MatrixMathUtil.swift */,
 				F3000D012A00000100000001 /* MetalRender/MetalSplatter/Resources/AnaglyphComposite.metal */,
 				F3000E012A00000100000001 /* MetalRender/MetalSplatter/Resources/LookingGlassComposite.metal */,
@@ -555,6 +558,7 @@
 				B3000B172A00000100000001 /* MetalRender/SplatIO/GLTFGaussianSplatFormat.swift in Sources */,
 				B3000B182A00000100000001 /* MetalRender/SplatIO/GLTFGaussianSplatReader.swift in Sources */,
 				B3000B192A00000100000001 /* MetalRender/SplatIO/GLTFGaussianSplatWriter.swift in Sources */,
+				B3000B1A2A00000100000001 /* MetalRender/SplatIO/SplatModelExporter.swift in Sources */,
 				B3000C012A00000100000001 /* MetalRender/Util/MatrixMathUtil.swift in Sources */,
 				B30014012A00000100000001 /* MetalRender/MetalSplatter/Sources/EncodedSplatPoint.swift in Sources */,
 				B30015012A00000100000001 /* MetalRender/MetalSplatter/Sources/MTLBufferPool.swift in Sources */,

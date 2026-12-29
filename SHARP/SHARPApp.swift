@@ -94,6 +94,7 @@ class MenuModel: ObservableObject {
     @Published var isShowingInspector: Bool = true
     @Published var isPreviewing: Bool = false
     @Published var isExportingVideo: Bool = false
+    @Published var isExporting3DGS: Bool = false
     @Published var isGenerating3DGS: Bool = false
     @Published var isBatchProcessing: Bool = false
     @Published var canUndo: Bool = false
@@ -159,6 +160,10 @@ class MenuModel: ObservableObject {
         settings.$isExportingVideo
             .removeDuplicates()
             .assign(to: &$isExportingVideo)
+            
+        settings.$isExporting3DGS
+            .removeDuplicates()
+            .assign(to: &$isExporting3DGS)
             
         settings.$isGenerating3DGS
             .removeDuplicates()
@@ -287,13 +292,13 @@ struct SplatStereoApp: App {
                     NotificationCenter.default.post(name: NSNotification.Name("TriggerNewProject"), object: nil)
                 }
                 .keyboardShortcut("n", modifiers: .command)
-                .disabled(menuModel.isPreviewing || menuModel.isExportingVideo || menuModel.isGenerating3DGS || menuModel.isBatchProcessing || menuModel.isModelLoading)
+                .disabled(menuModel.isPreviewing || menuModel.isExportingVideo || menuModel.isExporting3DGS || menuModel.isGenerating3DGS || menuModel.isBatchProcessing || menuModel.isModelLoading)
                 
                 Button("menu_load_project") {
                     NotificationCenter.default.post(name: NSNotification.Name("TriggerLoadProject"), object: nil)
                 }
                 .keyboardShortcut("o", modifiers: .command)
-                .disabled(menuModel.isPreviewing || menuModel.isExportingVideo || menuModel.isGenerating3DGS || menuModel.isBatchProcessing || menuModel.isModelLoading)
+                .disabled(menuModel.isPreviewing || menuModel.isExportingVideo || menuModel.isExporting3DGS || menuModel.isGenerating3DGS || menuModel.isBatchProcessing || menuModel.isModelLoading)
                 
                 Divider()
                 
@@ -301,19 +306,19 @@ struct SplatStereoApp: App {
                     NotificationCenter.default.post(name: NSNotification.Name("TriggerGeneration"), object: nil)
                 }
                 .keyboardShortcut("g", modifiers: .command)
-                .disabled(menuModel.isModelLoaded || menuModel.isPreviewing || menuModel.isExportingVideo || menuModel.isGenerating3DGS || menuModel.isBatchProcessing || menuModel.isModelLoading)
+                .disabled(menuModel.isModelLoaded || menuModel.isPreviewing || menuModel.isExportingVideo || menuModel.isExporting3DGS || menuModel.isGenerating3DGS || menuModel.isBatchProcessing || menuModel.isModelLoading)
                 
                 Button("menu_open_3dgs") {
                     NotificationCenter.default.post(name: NSNotification.Name("TriggerOpen"), object: nil)
                 }
                 .keyboardShortcut("o", modifiers: [.command, .shift])
-                .disabled(menuModel.isModelLoaded || menuModel.isPreviewing || menuModel.isExportingVideo || menuModel.isGenerating3DGS || menuModel.isBatchProcessing || menuModel.isModelLoading)
+                .disabled(menuModel.isModelLoaded || menuModel.isPreviewing || menuModel.isExportingVideo || menuModel.isExporting3DGS || menuModel.isGenerating3DGS || menuModel.isBatchProcessing || menuModel.isModelLoading)
                 
                 Button("menu_batch_generate") {
                     NotificationCenter.default.post(name: NSNotification.Name("TriggerBatch"), object: nil)
                 }
                 .keyboardShortcut("b", modifiers: .command)
-                .disabled(menuModel.isPreviewing || menuModel.isExportingVideo || menuModel.isGenerating3DGS || menuModel.isBatchProcessing || menuModel.isModelLoading)
+                .disabled(menuModel.isPreviewing || menuModel.isExportingVideo || menuModel.isExporting3DGS || menuModel.isGenerating3DGS || menuModel.isBatchProcessing || menuModel.isModelLoading)
             }
             
             CommandGroup(replacing: .saveItem) {
@@ -321,25 +326,25 @@ struct SplatStereoApp: App {
                     NotificationCenter.default.post(name: NSNotification.Name("TriggerSaveProject"), object: nil)
                 }
                 .keyboardShortcut("s", modifiers: .command)
-                .disabled(!menuModel.isProjectActive || !menuModel.isDirty || menuModel.isPreviewing || menuModel.isExportingVideo || menuModel.isGenerating3DGS || menuModel.isBatchProcessing || menuModel.isModelLoading)
+                .disabled(!menuModel.isProjectActive || !menuModel.isDirty || menuModel.isPreviewing || menuModel.isExportingVideo || menuModel.isExporting3DGS || menuModel.isGenerating3DGS || menuModel.isBatchProcessing || menuModel.isModelLoading)
                 
                 Button("menu_save_project_as") {
                     NotificationCenter.default.post(name: NSNotification.Name("TriggerSaveProjectAs"), object: nil)
                 }
                 .keyboardShortcut("s", modifiers: [.command, .shift])
-                .disabled(!menuModel.isProjectActive || menuModel.isPreviewing || menuModel.isExportingVideo || menuModel.isGenerating3DGS || menuModel.isBatchProcessing || menuModel.isModelLoading)
+                .disabled(!menuModel.isProjectActive || menuModel.isPreviewing || menuModel.isExportingVideo || menuModel.isExporting3DGS || menuModel.isGenerating3DGS || menuModel.isBatchProcessing || menuModel.isModelLoading)
                 
                 Button("menu_save_project_copy") {
                     NotificationCenter.default.post(name: NSNotification.Name("TriggerSaveProjectCopy"), object: nil)
                 }
                 .keyboardShortcut("s", modifiers: [.command, .option])
-                .disabled(!menuModel.isProjectActive || menuModel.isPreviewing || menuModel.isExportingVideo || menuModel.isGenerating3DGS || menuModel.isBatchProcessing || menuModel.isModelLoading)
+                .disabled(!menuModel.isProjectActive || menuModel.isPreviewing || menuModel.isExportingVideo || menuModel.isExporting3DGS || menuModel.isGenerating3DGS || menuModel.isBatchProcessing || menuModel.isModelLoading)
                 
                 Button("menu_revert_project") {
                     NotificationCenter.default.post(name: NSNotification.Name("TriggerRevertProject"), object: nil)
                 }
                 .keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(0xF70F)!)), modifiers: [])
-                .disabled(!menuModel.isProjectActive || menuModel.isPreviewing || menuModel.isExportingVideo || menuModel.isGenerating3DGS || menuModel.isBatchProcessing || menuModel.isModelLoading)
+                .disabled(!menuModel.isProjectActive || menuModel.isPreviewing || menuModel.isExportingVideo || menuModel.isExporting3DGS || menuModel.isGenerating3DGS || menuModel.isBatchProcessing || menuModel.isModelLoading)
             }
             
             CommandGroup(after: .importExport) {
@@ -347,19 +352,27 @@ struct SplatStereoApp: App {
                     NotificationCenter.default.post(name: NSNotification.Name("TriggerExport"), object: nil)
                 }
                 .keyboardShortcut("e", modifiers: .command)
-                .disabled(!menuModel.isProjectActive || menuModel.isPreviewing || menuModel.isExportingVideo || menuModel.isGenerating3DGS || menuModel.isBatchProcessing || menuModel.isModelLoading || menuModel.isModelFileMissing)
+                .disabled(!menuModel.isProjectActive || menuModel.isPreviewing || menuModel.isExportingVideo || menuModel.isExporting3DGS || menuModel.isGenerating3DGS || menuModel.isBatchProcessing || menuModel.isModelLoading || menuModel.isModelFileMissing)
                 
                 Button("menu_export_selected_video") {
                     NotificationCenter.default.post(name: NSNotification.Name("TriggerExportSelected"), object: nil)
                 }
                 .keyboardShortcut("e", modifiers: [.command, .shift])
-                .disabled(!menuModel.isProjectActive || menuModel.isPreviewing || menuModel.isExportingVideo || menuModel.isGenerating3DGS || menuModel.isBatchProcessing || menuModel.isModelLoading || menuModel.isModelFileMissing)
+                .disabled(!menuModel.isProjectActive || menuModel.isPreviewing || menuModel.isExportingVideo || menuModel.isExporting3DGS || menuModel.isGenerating3DGS || menuModel.isBatchProcessing || menuModel.isModelLoading || menuModel.isModelFileMissing)
                 
                 Button("menu_save_snapshot") {
                     NotificationCenter.default.post(name: NSNotification.Name("SaveImage"), object: nil)
                 }
                 .keyboardShortcut("s", modifiers: [.command, .option, .shift])
-                .disabled(!menuModel.isProjectActive || menuModel.isPreviewing || menuModel.isExportingVideo || menuModel.isGenerating3DGS || menuModel.isBatchProcessing || menuModel.isModelLoading || menuModel.isModelFileMissing)
+                .disabled(!menuModel.isProjectActive || menuModel.isPreviewing || menuModel.isExportingVideo || menuModel.isExporting3DGS || menuModel.isGenerating3DGS || menuModel.isBatchProcessing || menuModel.isModelLoading || menuModel.isModelFileMissing)
+                
+                Divider()
+                
+                Button("menu_export_3dgs") {
+                    NotificationCenter.default.post(name: NSNotification.Name("TriggerExport3DGS"), object: nil)
+                }
+                .keyboardShortcut("e", modifiers: [.command, .option])
+                .disabled(!menuModel.isModelLoaded || menuModel.isPreviewing || menuModel.isExportingVideo || menuModel.isExporting3DGS || menuModel.isGenerating3DGS || menuModel.isBatchProcessing || menuModel.isModelLoading || menuModel.isModelFileMissing)
             }
             
             }

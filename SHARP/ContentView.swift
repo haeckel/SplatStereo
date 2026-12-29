@@ -2,13 +2,53 @@ import SwiftUI
 import UniformTypeIdentifiers
 import StereoStudioCore
 
-// 3DGS 関連の拡張子定義
-extension UTType {
-    static var ply: UTType { UTType(filenameExtension: "ply")! }
-    static var splat: UTType { UTType(filenameExtension: "splat")! }
-    static var spz: UTType { UTType(filenameExtension: "spz")! }
-    static var ksplat: UTType { UTType(filenameExtension: "ksplat")! }
+// 3DGS 関連の UTType 定義は SplatModelExporter.swift に一元化
+
+private final class SplatModelExportAccessoryController: NSObject {
+    private weak var savePanel: NSSavePanel?
+    private(set) var selectedFormat: SplatExportFormat
+    private var popUpButton: NSPopUpButton?
+
+    init(savePanel: NSSavePanel, initialFormat: SplatExportFormat) {
+        self.savePanel = savePanel
+        self.selectedFormat = initialFormat
+        super.init()
+    }
+
+    @objc private func formatChanged(_ sender: NSPopUpButton) {
+        let format = SplatExportFormat(rawValue: sender.indexOfSelectedItem) ?? .spzV4
+        self.selectedFormat = format
+        // NSSavePanel 表示中の nameFieldStringValue 直接変更は ViewBridge 衝突の原因となるため、
+        // allowedContentTypes のみ更新して OS 側の自動拡張子反映に委ねる。
+        savePanel?.allowedContentTypes = [format.utType]
+    }
+
+    func makeView() -> NSView {
+        let container = NSStackView()
+        container.orientation = .horizontal
+        container.spacing = 8
+        container.alignment = .centerY
+
+        let label = NSTextField(labelWithString: NSLocalizedString("export_3dgs_format_label", comment: ""))
+        label.isBordered = false
+        label.drawsBackground = false
+        label.isEditable = false
+        container.addArrangedSubview(label)
+
+        let popUp = NSPopUpButton(frame: .zero, pullsDown: false)
+        popUp.addItems(withTitles: SplatExportFormat.allCases.map(\.localizedDisplayName))
+        popUp.selectItem(at: selectedFormat.rawValue)
+        popUp.target = self
+        popUp.action = #selector(formatChanged(_:))
+        self.popUpButton = popUp
+        container.addArrangedSubview(popUp)
+
+        container.edgeInsets = NSEdgeInsets(top: 10, left: 16, bottom: 10, right: 16)
+        container.setFrameSize(container.fittingSize)
+        return container
+    }
 }
+
 struct Bookmark: Identifiable, Codable, Equatable {
     var id: UUID
     let thumbnail: Data? // Base64 or raw data
@@ -435,6 +475,8 @@ struct ContentView: View {
     @State fileprivate var exportFrameDrop: Int = 6 // Default to 6fps when enabled
     @State fileprivate var useFrameDrop: Bool = false
     @State fileprivate var isExportingVideo = false
+    @State fileprivate var isExporting3DGSModel = false
+    @State fileprivate var export3DGSStatusMessage: String? = nil
     @State fileprivate var exportOrbitAngle: Double = 20.0
     @State fileprivate var exportOrbitDirection: Double = 1.0 // 1.0: CCW, -1.0: CW
     @State fileprivate var exportMoveAmount: Double = 1.0 // Added for intensity
@@ -2050,6 +2092,57 @@ struct ContentView: View {
                 premiumLandingView
             }
             
+            if isExporting3DGSModel {
+                VStack {
+                    Spacer()
+                    HStack(spacing: 10) {
+                        ProgressView()
+                            .controlSize(.small)
+                        Text("export_3dgs_in_progress")
+                            .font(.system(.subheadline, design: .rounded).bold())
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 12)
+                    .background(
+                        Capsule()
+                            .fill(.ultraThinMaterial)
+                            .shadow(color: .black.opacity(0.25), radius: 10, x: 0, y: 5)
+                    )
+                    .padding(.bottom, 24)
+                }
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+                .zIndex(998)
+            } else if let status = export3DGSStatusMessage {
+                VStack {
+                    Spacer()
+                    HStack(spacing: 10) {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundColor(.green)
+                        Text(status)
+                            .font(.system(.subheadline, design: .rounded).bold())
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundColor(.white.opacity(0.6))
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 12)
+                    .background(
+                        Capsule()
+                            .fill(Color.black.opacity(0.82))
+                            .overlay(Capsule().stroke(Color.green.opacity(0.5), lineWidth: 1))
+                            .shadow(color: .black.opacity(0.25), radius: 10, x: 0, y: 5)
+                    )
+                    .foregroundColor(.white)
+                    .onTapGesture {
+                        withAnimation {
+                            export3DGSStatusMessage = nil
+                        }
+                    }
+                    .padding(.bottom, 24)
+                }
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+                .zIndex(998)
+            }
+            
             if let error = errorMessage {
                 VStack {
                     Spacer()
@@ -2081,8 +2174,8 @@ struct ContentView: View {
         }
         .dropDestination(for: URL.self) { items, location in
             let isAnySheetPresented = isShowingGenerationSheet || isShowingBatchSheet || isShowingVideoExportSheet
-            // シート表示中、プロジェクトファイルが開かれている時、または3DGSモデルが読み込まれている時はドラッグ＆ドロップを禁止
-            guard !isAnySheetPresented && settings.currentProjectPath == nil && !settings.isModelLoaded else { return false }
+            // シート表示中、書き出し中、プロジェクトファイルが開かれている時、または3DGSモデルが読み込まれている時はドラッグ＆ドロップを禁止
+            guard !isAnySheetPresented && !isExporting3DGSModel && settings.currentProjectPath == nil && !settings.isModelLoaded else { return false }
             if let url = items.first {
                 processDroppedURL(url, shouldReset: true)
                 return true
@@ -2324,6 +2417,14 @@ struct ContentView: View {
         }
         .onChange(of: isExportingVideo) { _, newValue in
             AppSettings.shared.isExportingVideo = newValue
+        }
+        .onChange(of: isExporting3DGSModel) { _, newValue in
+            AppSettings.shared.isExporting3DGS = newValue
+        }
+        .onChange(of: settings.useMetalRenderer) { _, newValue in
+            if !newValue, let currentURL = outputPLYURL, SplatModelExporter.requiresMetalRenderer(for: currentURL) {
+                errorMessage = NSLocalizedString("err_gltf_requires_metal", comment: "")
+            }
         }
         .onChange(of: runner.isProcessing) { _, newValue in
             AppSettings.shared.isGenerating3DGS = newValue
@@ -2588,7 +2689,7 @@ struct ContentView: View {
 
             
             VStack(spacing: 6) {
-                Text("Supports .ply, .splat, .spz, .ksplat")
+                Text("Supports .ply, .splat, .spz, .glb, .gltf, .ksplat")
                     .font(.system(size: 11, weight: .medium, design: .monospaced))
                     .foregroundColor(.secondary.opacity(0.8))
                 
@@ -3385,11 +3486,11 @@ struct ContentView: View {
         
         switch mode {
         case .model:
-            panel.allowedContentTypes = [.ply, .splat, .spz, .ksplat]
+            panel.allowedContentTypes = SplatModelExporter.supportedModelContentTypes
         case .project:
-            panel.allowedContentTypes = [.json, UTType(filenameExtension: "ssplat") ?? .json]
+            panel.allowedContentTypes = SplatModelExporter.supportedProjectContentTypes
         case .all:
-            panel.allowedContentTypes = [.ply, .splat, .spz, .ksplat, .json, UTType(filenameExtension: "ssplat") ?? .json]
+            panel.allowedContentTypes = SplatModelExporter.supportedModelContentTypes + SplatModelExporter.supportedProjectContentTypes
         }
         
         if panel.runModal() == .OK {
@@ -3431,7 +3532,7 @@ struct ContentView: View {
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false
         panel.canChooseFiles = true
-        panel.allowedContentTypes = [.ply, .splat, .spz, .ksplat]
+        panel.allowedContentTypes = SplatModelExporter.supportedModelContentTypes
         
         if panel.runModal() == .OK, let url = panel.url {
             processDroppedURL(url, shouldReset: false)
@@ -3852,9 +3953,88 @@ struct ContentView: View {
         }
     }
 
+    fileprivate func start3DGSModelExport() {
+        guard !isExporting3DGSModel,
+              let sourceURL = outputPLYURL,
+              !settings.isModelFileMissing else {
+            return
+        }
+
+        let initialFormat: SplatExportFormat = .spzV4
+        let savePanel = NSSavePanel()
+        savePanel.title = NSLocalizedString("export_3dgs_panel_title", comment: "")
+        savePanel.canCreateDirectories = true
+        savePanel.allowedContentTypes = [initialFormat.utType]
+
+        let baseSourceURL = settings.currentProjectURL ?? sourceURL
+        savePanel.nameFieldStringValue = initialFormat.defaultFileName(forSourceURL: baseSourceURL)
+
+        let accessoryController = SplatModelExportAccessoryController(
+            savePanel: savePanel,
+            initialFormat: initialFormat
+        )
+        savePanel.accessoryView = accessoryController.makeView()
+
+        let modalResponse = withExtendedLifetime(accessoryController) {
+            savePanel.runModal()
+        }
+        guard modalResponse == .OK, let destinationURL = savePanel.url else {
+            return
+        }
+
+        let chosenFormat = accessoryController.selectedFormat
+        isExporting3DGSModel = true
+        settings.isExporting3DGS = true
+        errorMessage = nil
+        export3DGSStatusMessage = nil
+
+        Task.detached(priority: .userInitiated) {
+            do {
+                let result = try await SplatModelExporter.export(
+                    from: sourceURL,
+                    to: destinationURL,
+                    format: chosenFormat
+                )
+                let sizeStr = ByteCountFormatter.string(fromByteCount: Int64(result.outputByteCount), countStyle: .file)
+                let message = String(
+                    format: NSLocalizedString("export_3dgs_completed_fmt %@ %lld %@", comment: ""),
+                    result.destinationURL.lastPathComponent,
+                    Int64(result.pointCount),
+                    sizeStr
+                )
+                await MainActor.run {
+                    self.isExporting3DGSModel = false
+                    self.settings.isExporting3DGS = false
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        self.export3DGSStatusMessage = message
+                    }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 4.0) {
+                        withAnimation(.easeOut(duration: 0.25)) {
+                            if self.export3DGSStatusMessage == message {
+                                self.export3DGSStatusMessage = nil
+                            }
+                        }
+                    }
+                }
+            } catch {
+                let errText = String(
+                    format: NSLocalizedString("err_export_3dgs_failed %@", comment: ""),
+                    error.localizedDescription
+                )
+                await MainActor.run {
+                    self.isExporting3DGSModel = false
+                    self.settings.isExporting3DGS = false
+                    withAnimation {
+                        self.errorMessage = errText
+                    }
+                }
+            }
+        }
+    }
+
     fileprivate func processDroppedURL(_ url: URL, shouldReset: Bool = true, sourceImageURL: URL? = nil) {
         let ext = url.pathExtension.lowercased()
-        let is3DGS = ["ply", "splat", "spz", "ksplat"].contains(ext)
+        let is3DGS = SplatModelExporter.supported3DGSExtensions.contains(ext)
         let isImage = ["png", "jpg", "jpeg", "heic", "webp"].contains(ext)
         let isProject = ext == "ssplat" || ext == "json"
         
@@ -3862,6 +4042,13 @@ struct ContentView: View {
             if isProject {
                 self.loadProject(url: url)
             } else if is3DGS {
+                if !self.settings.useMetalRenderer && SplatModelExporter.requiresMetalRenderer(for: url) {
+                    self.settings.isModelLoading = false
+                    withAnimation {
+                        self.errorMessage = NSLocalizedString("err_gltf_requires_metal", comment: "")
+                    }
+                    return
+                }
                 self.undoManager?.removeAllActions()
                 self.settings.updateUndoRedoState(from: self.undoManager)
                 self.settings.isModelLoading = true
@@ -5383,6 +5570,7 @@ extension View {
             .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("SaveImage"))) { _ in parent.saveImageSignal += 1 }
             .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("TriggerExport"))) { _ in parent.startVideoExport() }
             .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("TriggerExportSelected"))) { _ in parent.startSelectedVideoExport() }
+            .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("TriggerExport3DGS"))) { _ in parent.start3DGSModelExport() }
             .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("ResetRoll"))) { _ in parent.settings.roll = 0 }
             .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("TriggerZoomIn"))) { _ in
                 if parent.settings.useMetalRenderer {
