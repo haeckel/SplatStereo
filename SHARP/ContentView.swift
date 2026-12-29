@@ -4892,7 +4892,7 @@ struct AIGenerationSheet: View {
                     Button(action: cancelInference) {
                         HStack(spacing: 4) {
                             Image(systemName: "xmark.circle.fill")
-                            Text("cancel_button")
+                            Text("cancel_generation_button")
                         }
                         .font(.system(size: 11, weight: .bold, design: .rounded))
                         .foregroundColor(.red)
@@ -4915,7 +4915,7 @@ struct AIGenerationSheet: View {
                     Button(action: cancelOutpaintPreview) {
                         HStack(spacing: 4) {
                             Image(systemName: "xmark.circle.fill")
-                            Text("cancel_button")
+                            Text("cancel_generation_button")
                         }
                         .font(.system(size: 11, weight: .bold, design: .rounded))
                         .foregroundColor(.red)

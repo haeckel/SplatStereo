@@ -102,7 +102,7 @@
 "generate_button" = "Generate 3DGS";
 "change_image_button" = "Change Image";
 "processing" = "Processing...";
-"cancel_button" = "Cancel Generation";
+"cancel_generation_button" = "Cancel Generation";
 
 /* Messages */
 "drop_message" = "Drag & Drop an Image or 3DGS here\nor click to Select";
@@ -174,7 +174,6 @@
 "toolbar_zone_generate" = "Generate 3DGS";
 "toolbar_zone_reset" = "Reset Viewer Settings";
 "toolbar_project_open" = "Open Project";
-"toolbar_zone_project" = "Project";
 
 "batch_description" = "Batch convert images to 3DGS. *Note: Memory usage may increase with many files (see Help for details).";
 "AIGeneration_description" = "AI infers shape from a single image to generate a high-quality 3DGS file and load it into the project.";
@@ -184,9 +183,7 @@
 "menu_view" = "View";
 "menu_controls" = "Controls";
 "menu_new_project" = "New...";
-"menu_load_project" = "Open...";
 "menu_close_project" = "Close";
-"menu_save_project" = "Save";
 "menu_save_project_as" = "Save As...";
 "menu_save_project_copy" = "Save a Copy...";
 "menu_revert_project" = "Revert";
@@ -314,7 +311,6 @@
 "toolbar_zone_project" = "Project";
 "toolbar_new_project" = "New Project";
 "toolbar_new_project_short" = "New";
-"toolbar_project_open" = "Open Project";
 "toolbar_project_open_short" = "Project";
 "toolbar_zone_view" = "View Mode";
 "toolbar_mode_2d" = "Switch to 2D";

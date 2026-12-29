@@ -102,7 +102,7 @@
 "generate_button" = "3DGS生成";
 "change_image_button" = "画像を変更";
 "processing" = "処理中...";
-"cancel_button" = "生成中止";
+"cancel_generation_button" = "生成中止";
 
 /* Messages */
 "drop_message" = "ここに画像または3DGSをドラッグ＆ドロップ\nまたはクリックして「ファイルを選択」";
@@ -174,7 +174,6 @@
 "toolbar_zone_generate" = "生成";
 "toolbar_zone_reset" = "表示設定をリセットする";
 "toolbar_project_open" = "プロジェクトを開く";
-"toolbar_zone_project" = "プロジェクト";
 
 "batch_description" = "複数の画像を3DGSへ一括変換します。※大量のファイル生成時はメモリ消費にご注意ください（詳細はヘルプ参照）";
 "AIGeneration_description" = "1枚の画像からAIが形状を推論し、高品質な3DGSファイルを生成してプロジェクトに読み込みます。";
@@ -184,9 +183,7 @@
 "menu_view" = "表示";
 "menu_controls" = "操作";
 "menu_new_project" = "新規...";
-"menu_load_project" = "開く...";
 "menu_close_project" = "閉じる";
-"menu_save_project" = "保存";
 "menu_save_project_as" = "別名で保存...";
 "menu_save_project_copy" = "コピーを保存...";
 "menu_revert_project" = "復帰";
@@ -314,7 +311,6 @@
 "toolbar_zone_project" = "プロジェクト管理";
 "toolbar_new_project" = "新規プロジェクト";
 "toolbar_new_project_short" = "新規";
-"toolbar_project_open" = "プロジェクトを開く";
 "toolbar_project_open_short" = "プロジェクト";
 "toolbar_zone_view" = "表示切替";
 "toolbar_mode_2d" = "2D表示に切替";
