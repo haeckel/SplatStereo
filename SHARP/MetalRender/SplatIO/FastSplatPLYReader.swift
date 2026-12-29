@@ -119,10 +119,11 @@ public final class FastSplatPLYReader {
         let hasRGB = (offRed != nil && offGreen != nil && offBlue != nil)
         guard hasSH0 || hasRGB else { return nil }
 
-        // Spherical Harmonics higher degrees detection (f_rest_0 .. f_rest_N)
+        // Spherical Harmonics higher degrees detection (f_rest_0 .. f_rest_N, float32 only)
         var fRestOffsets: [Int] = []
         var restIndex = 0
-        while let restProp = properties.first(where: { $0.name == "f_rest_\(restIndex)" }) {
+        while let restProp = properties.first(where: { $0.name == "f_rest_\(restIndex)" }),
+              restProp.byteWidth == 4 {
             fRestOffsets.append(restProp.offset)
             restIndex += 1
         }
@@ -140,7 +141,8 @@ public final class FastSplatPLYReader {
         splatBuffer.count = vertexCount
 
         var shBuffer: MetalBuffer<Float16>? = nil
-        let coeffsPerSplat = (shDegree > .sh0) ? (shDegree.extraCoefficientCount * 3) : 0
+        let coeffsPerChannel = (shDegree > .sh0) ? shDegree.extraCoefficientCount : 0
+        let coeffsPerSplat = coeffsPerChannel * 3
         if coeffsPerSplat > 0 {
             let totalCoeffs = vertexCount * coeffsPerSplat
             let buf = try MetalBuffer<Float16>(device: device, capacity: totalCoeffs)
@@ -242,12 +244,19 @@ public final class FastSplatPLYReader {
                     normal: PackedHalf3(x: Float16(worldNormal.x), y: Float16(worldNormal.y), z: Float16(worldNormal.z))
                 )
 
-                // Optional higher-order SH
+                // Optional higher-order SH:
+                // Standard 3DGS PLY stores f_rest channel-major (R[0..K-1], G[0..K-1], B[0..K-1]),
+                // while SplatChunk / SplatProcessing.metal expects RGB-interleaved packed_half3
+                // ([R0, G0, B0, R1, G1, B1, ...]).
                 if let shPtr = shDest {
                     let baseIndex = i * coeffsPerSplat
-                    for c in 0..<coeffsPerSplat {
-                        let restVal = splatPtr.advanced(by: fRestOffsets[c]).assumingMemoryBound(to: Float.self).pointee
-                        shPtr[baseIndex + c] = Float16(restVal)
+                    for k in 0..<coeffsPerChannel {
+                        let rVal = splatPtr.advanced(by: fRestOffsets[k]).loadUnaligned(as: Float.self)
+                        let gVal = splatPtr.advanced(by: fRestOffsets[k + coeffsPerChannel]).loadUnaligned(as: Float.self)
+                        let bVal = splatPtr.advanced(by: fRestOffsets[k + coeffsPerChannel * 2]).loadUnaligned(as: Float.self)
+                        shPtr[baseIndex + k * 3 + 0] = Float16(rVal)
+                        shPtr[baseIndex + k * 3 + 1] = Float16(gVal)
+                        shPtr[baseIndex + k * 3 + 2] = Float16(bVal)
                     }
                 }
             }

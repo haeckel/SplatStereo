@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import ImageIO
+import Metal
 import simd
 import StereoStudioCore
 import UniformTypeIdentifiers
@@ -673,5 +674,234 @@ final class SplatStereoSmokeTests: XCTestCase {
 
         // 6. Non-existent URL -> safely disabled
         XCTAssertFalse(SplatModelExporter.shouldEnableOpenPanelURL(tmpDir.appendingPathComponent("ghost.glb"), mode: .model))
+    }
+
+    // MARK: - 8. FastSplatPLYReader 高次 SH (f_rest) RGB インターリーブ ＆ SHARP SH0 128B フッター回帰テスト
+
+    private func makeBinaryPLYForSHRegression(vertexCount: Int, shDegree: SHDegree, includeFullSHARPFooter: Bool) -> Data {
+        let perChannel = shDegree.extraCoefficientCount
+        let totalFRest = perChannel * 3
+
+        var header = """
+        ply
+        format binary_little_endian 1.0
+        element vertex \(vertexCount)
+        property float x
+        property float y
+        property float z
+        property float f_dc_0
+        property float f_dc_1
+        property float f_dc_2
+        """
+        if totalFRest > 0 {
+            for idx in 0..<totalFRest {
+                header += "\nproperty float f_rest_\(idx)"
+            }
+        }
+        header += """
+
+        property float opacity
+        property float scale_0
+        property float scale_1
+        property float scale_2
+        property float rot_0
+        property float rot_1
+        property float rot_2
+        property float rot_3
+        """
+        if includeFullSHARPFooter {
+            header += """
+
+            element extrinsic 16
+            property float extrinsic
+            element intrinsic 9
+            property float intrinsic
+            element image_size 2
+            property uint image_size
+            element frame 2
+            property int frame
+            element disparity 2
+            property float disparity
+            element color_space 1
+            property uchar color_space
+            element version 3
+            property uchar version
+            """
+        }
+        header += "\nend_header\n"
+
+        var data = Data(header.utf8)
+        func appendF32(_ v: Float) {
+            var bits = v.bitPattern.littleEndian
+            withUnsafeBytes(of: &bits) { data.append(contentsOf: $0) }
+        }
+        func appendU32(_ v: UInt32) {
+            var le = v.littleEndian
+            withUnsafeBytes(of: &le) { data.append(contentsOf: $0) }
+        }
+        func appendI32(_ v: Int32) {
+            var le = v.littleEndian
+            withUnsafeBytes(of: &le) { data.append(contentsOf: $0) }
+        }
+
+        for i in 0..<vertexCount {
+            let fi = Float(i)
+            appendF32(-1.0 + fi * 0.6)  // x
+            appendF32(0.5 - fi * 0.25)  // y
+            appendF32(2.0 + fi * 0.4)   // z
+            appendF32(0.3 - fi * 0.1)   // f_dc_0
+            appendF32(-0.2 + fi * 0.08) // f_dc_1
+            appendF32(0.15 + fi * 0.05) // f_dc_2
+
+            if perChannel > 0 {
+                // Distinct non-overlapping ranges per channel and coefficient index (channel-major PLY order)
+                for k in 0..<perChannel {
+                    appendF32(0.10 + Float(k) * 0.02 + fi * 0.004)     // R[k] in [+0.10, +0.42]
+                }
+                for k in 0..<perChannel {
+                    appendF32(-0.15 - Float(k) * 0.02 - fi * 0.004)    // G[k] in [-0.47, -0.15]
+                }
+                for k in 0..<perChannel {
+                    appendF32(0.55 + Float(k) * 0.015 - fi * 0.003)    // B[k] in [+0.53, +0.78]
+                }
+            }
+
+            appendF32(1.1 - fi * 0.2)   // opacity logit
+            appendF32(-3.2 - fi * 0.1)  // scale_0
+            appendF32(-3.6 - fi * 0.1)  // scale_1
+            appendF32(-4.0 - fi * 0.1)  // scale_2
+
+            let q = simd_normalize(SIMD4<Float>(0.1 + fi * 0.05, -0.2, 0.3, 0.9))
+            appendF32(q.w)
+            appendF32(q.x)
+            appendF32(q.y)
+            appendF32(q.z)
+        }
+
+        if includeFullSHARPFooter {
+            // Exact 128-byte SHARP PLY footer:
+            // extrinsic (16*4=64) + intrinsic (9*4=36) + image_size (2*4=8) + frame (2*4=8)
+            // + disparity (2*4=8) + color_space (1) + version (3) = 128 bytes
+            for _ in 0..<16 { appendF32(1.0) }
+            for _ in 0..<9 { appendF32(512.0) }
+            appendU32(1536); appendU32(1024)
+            appendI32(0); appendI32(1)
+            appendF32(0.1); appendF32(0.9)
+            data.append(UInt8(1))
+            data.append(contentsOf: [UInt8(1), UInt8(0), UInt8(0)])
+        }
+        return data
+    }
+
+    func testFastSplatPLYReaderInterleavesHigherOrderSHAndPreservesSH0SHARPFooter() async throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let tmpDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("SplatStereoFastPLYSH-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: tmpDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tmpDir) }
+
+        let vertexCount = 4
+
+        // 1. Higher-order SH1 (9), SH2 (24), and SH3 (45): verify RGB-interleaved Float16 layout
+        for degree in [SHDegree.sh1, SHDegree.sh2, SHDegree.sh3] {
+            let plyURL = tmpDir.appendingPathComponent("synthetic_sh\(degree.rawValue).ply")
+            try makeBinaryPLYForSHRegression(
+                vertexCount: vertexCount,
+                shDegree: degree,
+                includeFullSHARPFooter: false
+            ).write(to: plyURL)
+
+            let fastResult = try XCTUnwrap(try FastSplatPLYReader.tryFastLoad(from: plyURL, device: device))
+            XCTAssertEqual(fastResult.chunk.splatCount, vertexCount)
+            XCTAssertEqual(fastResult.chunk.shDegree, degree)
+            let fastSH = try XCTUnwrap(fastResult.chunk.shCoefficients)
+
+            let perChannel = degree.extraCoefficientCount
+            let coeffsPerSplat = perChannel * 3
+            XCTAssertEqual(fastSH.count, vertexCount * coeffsPerSplat)
+
+            // Reference path via SplatModelExporter.loadPoints -> SplatChunk (supports SH1, SH2, SH3)
+            let exporterPoints = try await SplatModelExporter.loadPoints(from: plyURL)
+            let exporterChunk = try SplatChunk(device: device, from: exporterPoints)
+            let exporterSH = try XCTUnwrap(exporterChunk.shCoefficients)
+            XCTAssertEqual(exporterSH.count, fastSH.count)
+
+            for idx in 0..<fastSH.count {
+                XCTAssertEqual(
+                    Float(fastSH.values[idx]),
+                    Float(exporterSH.values[idx]),
+                    accuracy: 1e-4,
+                    "SH\(degree.rawValue) buffer mismatch vs SplatChunk at flat index \(idx)"
+                )
+            }
+
+            // Direct per-vertex, per-coefficient, per-channel verification (guaranteed to fail on channel-major copy)
+            for i in 0..<vertexCount {
+                let fi = Float(i)
+                let base = i * coeffsPerSplat
+                for k in 0..<perChannel {
+                    let expectedR = Float16(0.10 + Float(k) * 0.02 + fi * 0.004)
+                    let expectedG = Float16(-0.15 - Float(k) * 0.02 - fi * 0.004)
+                    let expectedB = Float16(0.55 + Float(k) * 0.015 - fi * 0.003)
+                    XCTAssertEqual(fastSH.values[base + k * 3 + 0], expectedR, "SH\(degree.rawValue) R mismatch at v=\(i), k=\(k)")
+                    XCTAssertEqual(fastSH.values[base + k * 3 + 1], expectedG, "SH\(degree.rawValue) G mismatch at v=\(i), k=\(k)")
+                    XCTAssertEqual(fastSH.values[base + k * 3 + 2], expectedB, "SH\(degree.rawValue) B mismatch at v=\(i), k=\(k)")
+                }
+            }
+
+            // For SH3 (45 f_rest), also cross-check directly against SplatPLYSceneReader -> SplatChunk
+            if degree == .sh3 {
+                let plyReaderPoints = try await SplatPLYSceneReader(plyURL).readAll()
+                XCTAssertEqual(plyReaderPoints.count, vertexCount)
+                let plyReaderChunk = try SplatChunk(device: device, from: plyReaderPoints)
+                let plyReaderSH = try XCTUnwrap(plyReaderChunk.shCoefficients)
+                XCTAssertEqual(plyReaderSH.count, fastSH.count)
+                for idx in 0..<fastSH.count {
+                    XCTAssertEqual(
+                        Float(fastSH.values[idx]),
+                        Float(plyReaderSH.values[idx]),
+                        accuracy: 1e-4,
+                        "SH3 buffer mismatch vs SplatPLYSceneReader at flat index \(idx)"
+                    )
+                }
+                for i in 0..<vertexCount {
+                    let a = fastResult.chunk.splats.values[i]
+                    let b = plyReaderChunk.splats.values[i]
+                    XCTAssertEqual(a.position.x, b.position.x, accuracy: 1e-5)
+                    XCTAssertEqual(a.position.y, b.position.y, accuracy: 1e-5)
+                    XCTAssertEqual(a.position.z, b.position.z, accuracy: 1e-5)
+                    XCTAssertEqual(Float(a.colorSH0.r), Float(b.colorSH0.r), accuracy: 1e-3)
+                    XCTAssertEqual(Float(a.colorSH0.a), Float(b.colorSH0.a), accuracy: 1e-3)
+                }
+            }
+        }
+
+        // 2. SH0 SHARP-format binary PLY (with exact 128-byte trailing metadata footer including uint image_size)
+        let sharpSH0URL = tmpDir.appendingPathComponent("sharp_sh0_footer.ply")
+        try makeBinaryPLYForSHRegression(
+            vertexCount: vertexCount,
+            shDegree: .sh0,
+            includeFullSHARPFooter: true
+        ).write(to: sharpSH0URL)
+
+        let fastSH0 = try XCTUnwrap(try FastSplatPLYReader.tryFastLoad(from: sharpSH0URL, device: device))
+        XCTAssertEqual(fastSH0.chunk.splatCount, vertexCount)
+        XCTAssertEqual(fastSH0.chunk.shDegree, .sh0)
+        XCTAssertNil(fastSH0.chunk.shCoefficients)
+
+        let genericSH0 = try await SplatPLYSceneReader(sharpSH0URL).readAll()
+        XCTAssertEqual(genericSH0.count, vertexCount)
+        var expectedBBox = MetalBoundingBox()
+        for i in 0..<vertexCount {
+            expectedBBox.expand(by: genericSH0[i].position)
+            let enc = fastSH0.chunk.splats.values[i]
+            XCTAssertEqual(enc.position.x, genericSH0[i].position.x, accuracy: 1e-5)
+            XCTAssertEqual(enc.position.y, genericSH0[i].position.y, accuracy: 1e-5)
+            XCTAssertEqual(enc.position.z, genericSH0[i].position.z, accuracy: 1e-5)
+            XCTAssertEqual(Float(enc.colorSH0.r), genericSH0[i].color.sh0.x, accuracy: 1e-3)
+            XCTAssertEqual(Float(enc.colorSH0.a), genericSH0[i].opacity.asLinearFloat, accuracy: 1e-3)
+        }
+        XCTAssertEqual(fastSH0.boundingBox.minPoint.x, expectedBBox.minPoint.x, accuracy: 1e-5)
+        XCTAssertEqual(fastSH0.boundingBox.maxPoint.z, expectedBBox.maxPoint.z, accuracy: 1e-5)
     }
 }
