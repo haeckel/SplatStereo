@@ -1,6 +1,6 @@
 # SplatStereo 🌌
 
-[![Version](https://img.shields.io/badge/version-2.3.1-brightgreen.svg)](https://splatstereo.p-media.jp/)
+[![Version](https://img.shields.io/badge/version-2.3.2-brightgreen.svg)](https://splatstereo.p-media.jp/)
 [![Status](https://img.shields.io/badge/status-Active%20Development-orange.svg)](#development-status)
 [![Platform](https://img.shields.io/badge/platform-macOS%2014.0+-lightgrey.svg)](https://apple.co/macos)
 [![Technology](https://img.shields.io/badge/tech-3DGS%20%7C%20Metal%20%7C%20CoreML%20%7C%20SwiftUI-blue.svg)](https://splatstereo.p-media.jp/)
@@ -16,6 +16,10 @@ By leveraging Apple's cutting-edge **SHARP** technology, the state-of-the-art **
 ---
 
 ## 🚀 Key Features
+
+### 🎯 16-bit RGB+D Parity, StereoStudioCore Sync & Localization Cleanup (v2.3.2)
+- **48-bpp 16-bit RGB+D Parity & StereoStudioCore Sync**: Synced with the latest `StereoStudioCore` including 48-bpp 16-bit RGB+D reception alignment.
+- **Localization Cleanup**: Disambiguated `cancel_generation_button` and deduplicated EN/JA localization keys.
 
 ### 📖 Bilingual In-App Help Switcher & Documentation Sync (v2.3.1)
 - **Bilingual In-App Help & Language-Aware Online Manual (`StudioDocumentationSupport`)**: Added a Japanese/English language picker and language-aware online manual button to `StereoStudioCore`'s `HelpView`, and unified Help menu links.

@@ -4,6 +4,23 @@ SplatStereo は現在も継続的に開発中のアプリケーションです�
 
 ==================================================
 
+SplatStereo v2.3.2 リリースノート / Release Notes (2026.12.29)
+Edition: 2026.12 · Shared Model Hub（共通モデル基盤エディション）
+
+【v2.3.2 新機能・改善点】
+- 48-bpp 16-bit RGB+D 受信整合 ＆ 最新 `StereoStudioCore` 同期:
+  - 48-bpp 16-bit RGB+D 受信整合を含む最新の `StereoStudioCore` 基盤へ同期しました。
+- ローカライズキー文脈分離 ＆ 重複解消:
+  - 生成キャンセル用キー（`cancel_generation_button`）を文脈分離し、日英ローカライズファイルの重複キーを解消しました。
+
+[v2.3.2 New Features & Improvements]
+- 48-bpp 16-bit RGB+D Parity & StereoStudioCore Sync:
+  - Synced with the latest `StereoStudioCore` including 48-bpp 16-bit RGB+D reception parity.
+- Localization Key Disambiguation & Deduplication:
+  - Disambiguated `cancel_generation_button` and deduplicated EN/JA localization keys.
+
+==================================================
+
 SplatStereo v2.3.1 リリースノート / Release Notes (2026.12.26)
 Edition: 2026.12 · Shared Model Hub（共通モデル基盤エディション）
 
