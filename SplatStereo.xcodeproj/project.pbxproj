@@ -83,6 +83,8 @@
 		B30029062A00000100000001 /* MetalRender/Scene/BookmarkAnimationEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30029062A00000100000001 /* MetalRender/Scene/BookmarkAnimationEngine.swift */; };
 		B3002A012A00000100000001 /* MetalRender/Scene/MetalSceneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3002A012A00000100000001 /* MetalRender/Scene/MetalSceneView.swift */; };
 		B30099012A00000100000001 /* MetalRender/Util/CompatMutex.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30099012A00000100000001 /* MetalRender/Util/CompatMutex.swift */; };
+		7E0000022B00000100000001 /* SplatStereoSmokeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E0000012B00000100000001 /* SplatStereoSmokeTests.swift */; };
+		7E00000E2B00000100000001 /* StereoStudioCore in Frameworks */ = {isa = PBXBuildFile; productRef = 7E00000D2B00000100000001 /* StereoStudioCore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -92,6 +94,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = 1E99F0072F88E10100980760;
 			remoteInfo = SplatStereoThumbnail;
+		};
+		7E0000082B00000100000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = P10000012A00000100000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = T10000012A00000100000001;
+			remoteInfo = SplatStereo;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -189,6 +198,8 @@
 		F30029062A00000100000001 /* MetalRender/Scene/BookmarkAnimationEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalRender/Scene/BookmarkAnimationEngine.swift; sourceTree = "<group>"; };
 		F3002A012A00000100000001 /* MetalRender/Scene/MetalSceneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalRender/Scene/MetalSceneView.swift; sourceTree = "<group>"; };
 		F30099012A00000100000001 /* MetalRender/Util/CompatMutex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalRender/Util/CompatMutex.swift; sourceTree = "<group>"; };
+		7E0000012B00000100000001 /* SplatStereoSmokeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplatStereoSmokeTests.swift; sourceTree = "<group>"; };
+		7E0000032B00000100000001 /* SplatStereoTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SplatStereoTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -197,6 +208,14 @@
 			buildActionMask = 2147483647;
 			files = (
 				D01000012A00000100000001 /* StereoStudioCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E0000062B00000100000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7E00000E2B00000100000001 /* StereoStudioCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -217,6 +236,7 @@
 			children = (
 				A10000012A00000100000001 /* SplatStereo.app */,
 				1E99F0032F88E10100980760 /* SplatStereoThumbnail.appex */,
+				7E0000032B00000100000001 /* SplatStereoTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -226,6 +246,7 @@
 			children = (
 				G10000022A00000100000001 /* SHARP */,
 				1E99F0062F88E10100980760 /* SplatStereoThumbnail */,
+				7E0000042B00000100000001 /* SplatStereoTests */,
 				F10000062A00000100000001 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -311,6 +332,14 @@
 			path = SHARP;
 			sourceTree = "<group>";
 		};
+		7E0000042B00000100000001 /* SplatStereoTests */ = {
+			isa = PBXGroup;
+			children = (
+				7E0000012B00000100000001 /* SplatStereoSmokeTests.swift */,
+			);
+			path = SplatStereoTests;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -351,6 +380,27 @@
 			productReference = A10000012A00000100000001 /* SplatStereo.app */;
 			productType = "com.apple.product-type.application";
 		};
+		7E0000102B00000100000001 /* SplatStereoTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7E00000C2B00000100000001 /* Build configuration list for PBXNativeTarget "SplatStereoTests" */;
+			buildPhases = (
+				7E0000052B00000100000001 /* Sources */,
+				7E0000062B00000100000001 /* Frameworks */,
+				7E0000072B00000100000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7E0000092B00000100000001 /* PBXTargetDependency */,
+			);
+			name = SplatStereoTests;
+			packageProductDependencies = (
+				7E00000D2B00000100000001 /* StereoStudioCore */,
+			);
+			productName = SplatStereoTests;
+			productReference = 7E0000032B00000100000001 /* SplatStereoTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -365,6 +415,9 @@
 					T10000012A00000100000001 = {
 						CreatedOnToolsVersion = 15.0;
 						LastSwiftMigration = 1500;
+					};
+					7E0000102B00000100000001 = {
+						TestTargetID = T10000012A00000100000001;
 					};
 				};
 			};
@@ -387,6 +440,7 @@
 			targets = (
 				T10000012A00000100000001 /* SplatStereo */,
 				1E99F0072F88E10100980760 /* SplatStereoThumbnail */,
+				7E0000102B00000100000001 /* SplatStereoTests */,
 			);
 		};
 /* End PBXProject section */
@@ -414,6 +468,13 @@
 				B3000F012A00000100000001 /* MetalRender/MetalSplatter/Resources/MultiStageRenderPath.metal in Resources */,
 				B30011012A00000100000001 /* MetalRender/MetalSplatter/Resources/SingleStageRenderPath.metal in Resources */,
 				B30013012A00000100000001 /* MetalRender/MetalSplatter/Resources/SplatProcessing.metal in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E0000072B00000100000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -490,6 +551,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		7E0000052B00000100000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7E0000022B00000100000001 /* SplatStereoSmokeTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -497,6 +566,11 @@
 			isa = PBXTargetDependency;
 			target = 1E99F0072F88E10100980760 /* SplatStereoThumbnail */;
 			targetProxy = 1E99F0122F88E10100980760 /* PBXContainerItemProxy */;
+		};
+		7E0000092B00000100000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = T10000012A00000100000001 /* SplatStereo */;
+			targetProxy = 7E0000082B00000100000001 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -756,6 +830,54 @@
 			};
 			name = Release;
 		};
+		7E00000A2B00000100000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = "$(ARCHS_STANDARD)";
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2.3.2;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 2.3.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.okano.SplatStereoTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SplatStereo.app/Contents/MacOS/SplatStereo";
+			};
+			name = Debug;
+		};
+		7E00000B2B00000100000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = "$(ARCHS_STANDARD)";
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2.3.2;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 2.3.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.okano.SplatStereoTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SplatStereo.app/Contents/MacOS/SplatStereo";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -786,6 +908,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		7E00000C2B00000100000001 /* Build configuration list for PBXNativeTarget "SplatStereoTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7E00000A2B00000100000001 /* Debug */,
+				7E00000B2B00000100000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -797,6 +928,11 @@
 
 /* Begin XCSwiftPackageProductDependency section */
 		D01000022A00000100000001 /* StereoStudioCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D01000042A00000100000001 /* XCLocalSwiftPackageReference "../StereoStudioCore" */;
+			productName = StereoStudioCore;
+		};
+		7E00000D2B00000100000001 /* StereoStudioCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = D01000042A00000100000001 /* XCLocalSwiftPackageReference "../StereoStudioCore" */;
 			productName = StereoStudioCore;
