@@ -4441,10 +4441,17 @@ struct AIGenerationSheet: View {
                             .font(.subheadline)
                             .padding(.top, 2)
                         
-                        Text("AIGeneration_description")
-                            .font(.system(size: 11, design: .rounded))
-                            .foregroundColor(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
+                        if let imgURL = inputImageURL, StereoWAFTPairImporter.isLikelyStereoInput(url: imgURL) {
+                            Text("AIGeneration_description_stereo")
+                                .font(.system(size: 11, design: .rounded))
+                                .foregroundColor(.cyan)
+                                .fixedSize(horizontal: false, vertical: true)
+                        } else {
+                            Text("AIGeneration_description")
+                                .font(.system(size: 11, design: .rounded))
+                                .foregroundColor(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                     .padding(10)
                     .background(Color.blue.opacity(0.06))

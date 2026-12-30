@@ -635,3 +635,6 @@
 "err_export_3dgs_unsupported_source %@" = "Exporting from %@ files is not supported.";
 "err_export_3dgs_empty_scene" = "The loaded 3DGS model contains no splats.";
 "err_gltf_requires_metal" = "glTF (.glb / .gltf) models require the Metal renderer. Please enable 'Use Metal Renderer' in Settings > General.";
+
+/* MARK: - Stereo Pair Detection */
+"AIGeneration_description_stereo" = "Stereo pair detected (MPO / SBS / Spatial Photo). Note: Current 3DGS models (SHARP / InfiniSplat) are monocular-input, so the left eye image is used to generate the 3DGS file.";

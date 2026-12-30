@@ -635,3 +635,6 @@
 "err_export_3dgs_unsupported_source %@" = "%@ 形式からのモデル書き出しには対応していません。";
 "err_export_3dgs_empty_scene" = "読み込まれている3DGSモデルにスプラットが含まれていません。";
 "err_gltf_requires_metal" = "glTF（.glb / .gltf）モデルは Metal レンダラーでのみ表示できます。設定 ＞ 一般 で「Metal レンダラーを使用」をオンにしてください。";
+
+/* MARK: - Stereo Pair Detection */
+"AIGeneration_description_stereo" = "ステレオペア（MPO / SBS / 空間写真）を検出しました。※現在の 3DGS モデル（SHARP / InfiniSplat）は単眼入力仕様のため、左眼画像から 3DGS ファイルを生成します。";
