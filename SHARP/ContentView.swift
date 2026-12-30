@@ -4076,6 +4076,14 @@ struct ContentView: View {
                             openGenerationSheet(url, false)
                         }
                     }
+                } else if StereoWAFTPairImporter.isLikelyStereoInput(url: url) {
+                    DispatchQueue.global(qos: .userInitiated).async {
+                        if let waft = StereoWAFTPairImporter.prepareTemporaryWAFTImportIfApplicable(url: url, preferredAppFolder: "SplatStereo") {
+                            openGenerationSheet(waft.colorFileURL, true)
+                        } else {
+                            openGenerationSheet(url, false)
+                        }
+                    }
                 } else {
                     openGenerationSheet(url, false)
                 }
