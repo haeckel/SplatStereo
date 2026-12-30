@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SplatStereo ヘルプ - 公式マニュアル (v2.3.2)</title>
+    <title>SplatStereo ヘルプ - 公式マニュアル (v2.4.0)</title>
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <style>
@@ -1137,7 +1137,7 @@ footer {
 
         <main class="docs-content">
             <div class="lang-section" id="docs-ja">
-                <div class="lang-switch-info">日本語マニュアル / Japanese Manual [現在開発中] (v2.3.2)</div>
+                <div class="lang-switch-info">日本語マニュアル / Japanese Manual [現在開発中] (v2.4.0)</div>
                 
                 <!-- 1. イントロダクション -->
                 <section id="intro-ja">
@@ -1152,8 +1152,9 @@ footer {
                         <p>Appleの研究チームが開発した最新のCoreMLモデル「SHARP」および、急斜面のひび割れを防ぐ次世代モデル「InfiniSplat v1」に対応。本アプリにはAIモデル自体は同梱されておらず、ユーザー自身でダウンロードしてご利用いただく「Bring Your Own Model (BYOM)」方式を採用しています。用途に応じて「高速標準 (SHARP)」と「高品位 (InfiniSplat)」を自由に切り替えてご利用いただけます。</p>
                     </div>
                     <div class="highlight-box" style="margin-top: 15px; border-left: 4px solid #9b59b6;">
-                        <strong>■ 最新バージョン (v2.3.2 / v2.3.1 / v2.3.0) の新機能・強化ポイント</strong>
-                        <p>・<strong>v2.3.2 — 16-bit RGB+D 受信整合・StereoStudioCore 同期 ＆ ローカライズ整理</strong>: 48-bpp 16-bit RGB+D 受信整合を含む最新の <code>StereoStudioCore</code> へ同期し、生成キャンセル用キー（<code>cancel_generation_button</code>）の文脈分離および重複ローカライズキー解消を実施しました。<br>
+                        <strong>■ 最新バージョン (v2.4.0 / v2.3.2 / v2.3.1) の新機能・強化ポイント</strong>
+                        <p>・<strong>v2.4.0 — Pure Swift SPZ v4 (静的 CZstd)・glTF 2.0 (<code>KHR_gaussian_splatting</code>)・高次 SH 整合 ＆ macOS 27.0+ 基盤統一</strong>: 外部 dylib 非依存の静的 <code>CZstd</code>（Zstandard v1.5.7）を組み込み、高圧縮 <code>.spz</code> v4 入出力（v1〜v3 読込互換・<code>SPZ_ADOBE_coordinate_system</code> 対応）および Khronos glTF 2.0 / GLB（<code>KHR_gaussian_splatting</code> / <code>KHR_gaussian_splatting_compression_spz_2</code>）入出力・書き出し UI・UTType／D&amp;D・<code>.ssplat</code> ラウンドトリップに対応しました。さらに <code>FastSplatPLYReader</code> の高次球面調和関数（SH0〜SH3）インターリーブ修正、<code>SplatStereoTests</code> 整備、および <strong>macOS 27.0+（Apple Silicon）</strong>ネイティブ基盤統一（<code>2026.12 · macOS 27 Native</code>・<code>update-macos27.json</code> チャネル移行、旧 macOS 14〜26 最終互換版は v2.3.2）を実施しました。<br>
+                        ・<strong>v2.3.2 — 16-bit RGB+D 受信整合・StereoStudioCore 同期 ＆ ローカライズ整理</strong>: 48-bpp 16-bit RGB+D 受信整合を含む最新の <code>StereoStudioCore</code> へ同期し、生成キャンセル用キー（<code>cancel_generation_button</code>）の文脈分離および重複ローカライズキー解消を実施しました。<br>
                         ・<strong>v2.3.1 — 日英アプリ内ヘルプ言語切替 ＆ ドキュメント最新化（StudioDocumentationSupport）</strong>: アプリ内ヘルプウィンドウに日英言語ピッカーおよび言語連動のオンラインマニュアルボタンを追加し、ヘルプメニュー導線を整備しました。また、マニュアル・謝辞内の廃止済みモデル記述（Stable Diffusion 1.5）を整理し最新仕様へ同期しました。<br>
                         ・<strong>v2.3.0 — 2026.12 Shared Model Hub マイルストーン統合（StereoStudioCore v1.0.0）</strong>: 全 5 アプリ共通の AI モデル保存先（<code>~/Library/Application Support/StereoStudio/Models/</code>）でのモデル共有、<code>2DtoStereo</code> 連携、および About 画面への共通エディション名表示（<code>2026.12 · Shared Model Hub</code>）に対応しました。<br>
                         ・<strong>v2.2.5 — 高スループット PLY パッキング ＆ Studio Handoff 連携</strong>: ガウス点群の PLY パッキングと <code>MetalSceneView</code> 3DGS レンダリングパイプラインを最適化し、Stereo Studio シリーズ間での URL スキーム連携（Studio Handoff）に対応しました。<br>
@@ -1272,7 +1273,7 @@ footer {
                         <li><strong>暗部復元モード (ブラックポイント調整) と画質調整（v1.4.9 機能強化・v1.5.1 改善）:</strong> 3DGSの生成元画像に純粋な黒（RGB: 0,0,0）が含まれている場合、AIが形状を正しく認識できず、モデルに「抜け（穴）」が生じることがあります。生成オプションの「ブラックポイント」を <code>-0.01</code> 程度に設定することで、この「真っ黒」なピクセルを回避し、ディテールを保持した精緻な復元が可能になります。また、3DGSモデルの表示に対して「明るさ（Brightness）」および「コントラスト（Contrast）」を微調整できるスライダーと入力ボックスをインスペクターに新設しました。さらに「ブラックポイント復元」を拡張し、インスペクターから直接「ブラックポイント」の値を -1.0〜+1.0 の広範囲で無段階調整できるようにスライダーを改良。WebGLフラグメントシェーダーでリアルタイムに補正し、白飛びの抑制や引き締まった暗部表現、好みのコントラスト調整を実現します。**さらに v1.5.1 では、新規プロジェクト作成時にこれらの調整値がデフォルト値である 0.0 に正しくリセットされない不具合を解消し、ブックマーク切り替え時にも確実に復元・反映されるよう堅牢化しました。**</li>
                         <li><strong>一括生成 (Batch Conversion):</strong> ツールバーの「一括生成」アイコン、またはメニュー「ファイル > 一括生成 (Cmd+B)」から、フォルダ単位での一括変換が可能です。サブフォルダ内の画像も自動検出し、同名ファイルが存在する場合の「上書き」または「スキップ」を指定できます。</li>
                         <li><strong>生成の中止機能:</strong> 3DGS生成プロセス中にプログレスバー直下の「生成中止」ボタンをクリックすると、バックグラウンドのCoreML推論が即座に安全に打ち切られ、メモリを一切残さず安全に待機状態に戻ります。</li>
-                        <li><strong>ドラッグ＆ドロップの堅牢化 (Sonoma対応):</strong> macOS Sonoma以降のサンドボックス環境で発生しやすいドラッグ時のクラッシュを防ぐため、最新の安全ロードシステムを構築。AI Studioなどのシート表示中は、プレビュー画面を物理隔離することでクラッシュを永久に防止しています。</li>
+                        <li><strong>ドラッグ＆ドロップ ＆ 3DGS マルチフォーマット読込/書出 (macOS 27.0+):</strong> <code>.ply</code> / <code>.spz</code>（v1〜v4）/ <code>.glb</code> / <code>.gltf</code>（<code>KHR_gaussian_splatting</code>）/ <code>.ssplat</code> の UTType・ドラッグ＆ドロップおよび拡張子ベースの <code>NSOpenPanel</code> フィルタリングに対応。AI Studio などのシート表示中はプレビュー画面を物理隔離することでシステム IPC 競合を防止しています。</li>
                     </ul>
                 </section>
 

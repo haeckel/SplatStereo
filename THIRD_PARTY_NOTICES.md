@@ -129,3 +129,43 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
+---
+
+## 7. SPZ (Niantic 3D Gaussian Splatting Compressed Format)
+
+SplatStereo's Pure Swift SPZ v4 encoder/decoder (`SHARP/MetalRender/SplatIO/SPZ*.swift`, with v1–v3 read compatibility and `SPZ_ADOBE_coordinate_system` extension support) implements the open **[SPZ file format specification](https://github.com/nianticlabs/spz)** by Niantic Labs, originally published under the **MIT License**:
+
+```text
+MIT License
+
+Copyright (c) 2024 Niantic, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+---
+
+## 8. Khronos glTF 2.0 & Gaussian Splatting Extensions
+
+SplatStereo's glTF 2.0 / GLB 3D Gaussian Splatting I/O (`SHARP/MetalRender/SplatIO/GLTFGaussianSplat*.swift`) conforms to the **[Khronos glTF 2.0 Specification](https://github.com/KhronosGroup/glTF)** and its Gaussian Splatting extensions:
+- **`KHR_gaussian_splatting`**: Khronos Group ratified / specification-track 3D Gaussian Splatting primitive extension (ASWF CIF color space identifiers `srgb_rec709_display` / `lin_rec709_display`).
+- **`KHR_gaussian_splatting_compression_spz_2` / `KHR_gaussian_splatting_compression_spz`**: Khronos glTF SPZ-compressed Gaussian Splatting sub-extensions.
+- **Trademark Notice**: glTF and the glTF logo are trademarks of The Khronos Group Inc. SplatStereo is an independent application not affiliated with or endorsed by The Khronos Group Inc.
+
+

@@ -1,4 +1,4 @@
-# SplatStereo (SHARP) ソフトウェア製品仕様書 (v2.3.2)
+# SplatStereo (SHARP) ソフトウェア製品仕様書 (v2.4.0)
 
 ---
 
@@ -173,7 +173,7 @@ StereoStudio 三部作（SplatStereo / DepthStereo / PanorStereo）で完全統�
 - **パラメータ個別リセットボタン**: 全スライダー・入力フィールドにワンクリック初期化ボタンを完備。
 - **サンドボックス環境下でのドラッグ＆ドロップ物理隔離**:
   - SwiftUI 最新の `Transferable` プロトコル（`.dropDestination`）を採用。
-  - モーダルシート表示中はビュー階層の物理的登録解除（`unregisterDraggedTypes()`）と非表示化により、macOS Sonoma以降でのドラッグ競合クラッシュを永久排除。
+  - モーダルシート表示中はビュー階層の物理的登録解除（`unregisterDraggedTypes()`）と非表示化により、macOS 27.0+ 環境でのドラッグ競合クラッシュを排除。加えて `.ply`（SH0–SH3 整合）/ `.spz` v4（静的 `CZstd`・v1–v3 互換）/ `.glb`・`.gltf`（`KHR_gaussian_splatting` & SPZ 圧縮 GLB）の完全入出力を実装。
 
 ---
 

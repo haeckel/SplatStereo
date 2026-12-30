@@ -4,6 +4,37 @@ SplatStereo は現在も継続的に開発中のアプリケーションです�
 
 ==================================================
 
+SplatStereo v2.4.0 リリースノート / Release Notes (2026.12.30)
+Edition: 2026.12 · macOS 27 Native（macOS 27.0+ ネイティブ世代）
+動作要件 / Requirement: macOS 27.0+ (Apple Silicon)
+※ macOS 14〜26 環境では最終互換版 v2.3.2 をご利用ください。
+
+【v2.4.0 新機能・改善点】
+- Pure Swift SPZ v4 コーデック ＆ 静的 `CZstd` 組み込み（v1〜v3 読込互換）:
+  - 外部動的ライブラリ非依存の静的 `CZstd`（Zstandard v1.5.7, BSD 3-Clause）を組み込み、高圧縮 3DGS フォーマット `.spz` v4 の入出力（v1〜v3 読込互換・`SPZ_ADOBE_coordinate_system` 対応）を実装しました。
+- glTF 2.0 / GLB 3DGS 入出力（`KHR_gaussian_splatting` ＆ SPZ 圧縮 GLB）:
+  - Khronos glTF 2.0 `KHR_gaussian_splatting` および SPZ 圧縮サブ拡張（`KHR_gaussian_splatting_compression_spz_2` / `KHR_gaussian_splatting_compression_spz`）準拠の `.glb` / `.gltf` 読込・書き出しと決定論的テストを実装しました。
+- 3DGS モデル書き出し UI・UTType／D&D・`.ssplat` 往復 ＆ 拡張子ベース `NSOpenPanel`:
+  - `.ply` / `.spz` / `.glb` / `.gltf` の書き出し UI、UTType 登録、ドラッグ＆ドロップ読込、`.ssplat` プロジェクト往復、および拡張子ベースの `NSOpenPanel` フィルタリングを統合しました。
+- 高次球面調和関数（SH0〜SH3）インターリーブ修正 ＆ 回帰テスト:
+  - `FastSplatPLYReader` の高次 SH インターリーブ不整合を修正し、SH0〜SH3 回帰テストを追加しました。
+- macOS 27.0+ 基盤統一 ＆ テスト基盤整備:
+  - 全ターゲット（アプリ本体＋QuickLook 拡張）を macOS 27.0+（Apple Silicon）へ統一し、OS ガード付きアップデートチャネル（`update-macos27.json`）および `SplatStereoTests` テストスイートを整備しました（macOS 14〜26 最終互換版 v2.3.2 はアーカイブ維持）。
+
+[v2.4.0 New Features & Improvements]
+- Pure Swift SPZ v4 Codec & Static `CZstd` (v1–v3 Read Compatibility):
+  - Bundled static `CZstd` (Zstandard v1.5.7, BSD 3-Clause) with zero external dylib dependencies and implemented Pure Swift `.spz` v4 I/O (v1–v3 read compatible, supporting `SPZ_ADOBE_coordinate_system`).
+- glTF 2.0 / GLB 3DGS I/O (`KHR_gaussian_splatting` & SPZ-Compressed GLB):
+  - Added `.glb` / `.gltf` read/write support conforming to Khronos `KHR_gaussian_splatting` and SPZ compression sub-extensions (`KHR_gaussian_splatting_compression_spz_2` / `KHR_gaussian_splatting_compression_spz`) with deterministic tests.
+- 3DGS Export UI, UTType/D&D, `.ssplat` Round-Trip & Extension-Based `NSOpenPanel`:
+  - Integrated `.ply` / `.spz` / `.glb` / `.gltf` export UI, UTType alignment, drag-and-drop import, `.ssplat` round-trip preservation, and extension-based `NSOpenPanel` delegate filtering.
+- Higher-Order SH (SH0–SH3) Interleaving Fix & Regression Tests:
+  - Fixed higher-order spherical harmonics interleaving in `FastSplatPLYReader` and added SH0–SH3 regression tests.
+- macOS 27.0+ Native Foundation & Test Suite:
+  - Unified all targets (app + QuickLook extension) to macOS 27.0+ (Apple Silicon), switched to `update-macos27.json` (frozen v2.3.2 archived for macOS 14–26), and added `SplatStereoTests`.
+
+==================================================
+
 SplatStereo v2.3.2 リリースノート / Release Notes (2026.12.29)
 Edition: 2026.12 · Shared Model Hub（共通モデル基盤エディション）
 

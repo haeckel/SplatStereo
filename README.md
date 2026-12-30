@@ -1,9 +1,9 @@
 # SplatStereo 🌌
 
-[![Version](https://img.shields.io/badge/version-2.3.2-brightgreen.svg)](https://splatstereo.p-media.jp/)
+[![Version](https://img.shields.io/badge/version-2.4.0-brightgreen.svg)](https://splatstereo.p-media.jp/)
 [![Status](https://img.shields.io/badge/status-Active%20Development-orange.svg)](#development-status)
-[![Platform](https://img.shields.io/badge/platform-macOS%2014.0+-lightgrey.svg)](https://apple.co/macos)
-[![Technology](https://img.shields.io/badge/tech-3DGS%20%7C%20Metal%20%7C%20CoreML%20%7C%20SwiftUI-blue.svg)](https://splatstereo.p-media.jp/)
+[![Platform](https://img.shields.io/badge/platform-macOS%2027.0+-lightgrey.svg)](https://apple.co/macos)
+[![Technology](https://img.shields.io/badge/tech-3DGS%20%7C%20SPZ%20v4%20%7C%20glTF%202.0%20%7C%20Metal%20%7C%20CoreML-blue.svg)](https://splatstereo.p-media.jp/)
 
 **SplatStereo** is a professional macOS application for generating, visualizing, and animating **3D Gaussian Splatting (3DGS)** environments from a single static image. 
 
@@ -16,6 +16,13 @@ By leveraging Apple's cutting-edge **SHARP** technology, the state-of-the-art **
 ---
 
 ## 🚀 Key Features
+
+### 🌟 SPZ v4 (CZstd), glTF 2.0 (`KHR_gaussian_splatting`), Higher-Order SH Parity & macOS 27.0+ Native Foundation (v2.4.0)
+- **Pure Swift SPZ v4 コーデック ＆ 静的 `CZstd`（v1〜v3 読込互換）**: 外部動的ライブラリ非依存の静的 `CZstd`（Zstandard v1.5.7, BSD 3-Clause）を組み込み、高圧縮 3DGS フォーマット `.spz` v4 の入出力（v1〜v3 読込互換・`SPZ_ADOBE_coordinate_system` 拡張対応）を実装しました。
+- **glTF 2.0 / GLB 3DGS 入出力（`KHR_gaussian_splatting` ＆ SPZ 圧縮 GLB）**: Khronos glTF 2.0 `KHR_gaussian_splatting` および SPZ 圧縮サブ拡張（`KHR_gaussian_splatting_compression_spz_2` / `KHR_gaussian_splatting_compression_spz`）準拠の `.glb` / `.gltf` 読込・書き出しと決定論的テストを実装しました。
+- **3DGS モデル書き出し UI・UTType／D&D・`.ssplat` ラウンドトリップ ＆ 拡張子ベース `NSOpenPanel`**: `.ply` / `.spz` / `.glb` / `.gltf` の書き出し UI、UTType 登録、ドラッグ＆ドロップ読込、`.ssplat` プロジェクト往復、および拡張子ベースの `NSOpenPanel` フィルタリングを統合しました。
+- **高次球面調和関数（SH0〜SH3）インターリーブ修正 ＆ 回帰テスト**: `FastSplatPLYReader` における高次 SH 係数インターリーブ不整合を修正し、SH0〜SH3 回帰テストを追加しました。
+- **`macOS 27.0+` ネイティブ基盤統一（`Edition: 2026.12 · macOS 27 Native`）**: 全ターゲット（本体＋QuickLook 拡張）を `macOS 27.0+`（Apple Silicon）へ統一し、`update-macos27.json` チャネルへ移行しました（`macOS 14〜26` 最終互換版 `v2.3.2` はアーカイブ維持）。`SplatStereoTests` スモーク＆コーデックテスト基盤も整備しました。
 
 ### 🎯 16-bit RGB+D Parity, StereoStudioCore Sync & Localization Cleanup (v2.3.2)
 - **48-bpp 16-bit RGB+D Parity & StereoStudioCore Sync**: Synced with the latest `StereoStudioCore` including 48-bpp 16-bit RGB+D reception alignment.
@@ -147,15 +154,16 @@ By leveraging Apple's cutting-edge **SHARP** technology, the state-of-the-art **
 | **Primary Rendering** | Apple Silicon Native Metal (MetalKit / Custom Shaders / MetalSplatter) |
 | **Fallback Rendering**| WebGL 2.0 / Three.js (via WKWebView) |
 | **AI Inference** | CoreML (Apple SHARP, DDColor Colorization, LaMa Outpainting) & InfiniSplat (PyTorch MPS) |
-| **Shared Core** | `StereoStudioCore v1.0.0` (Shared Model Hub, Exporters, Ergonomics, Studio Handoff) |
+| **3DGS Formats** | PLY (SH0–SH3), SPZ v4 (static `CZstd`, v1–v3 read compatible), glTF 2.0 / GLB (`KHR_gaussian_splatting` & SPZ-compressed GLB), `.ssplat` |
+| **Shared Core** | `StereoStudioCore v1.1.0` (Shared Model Hub, Exporters, Ergonomics, Studio Handoff) |
 | **Video Engine** | AVFoundation |
-| **OS Support** | macOS 14.0+ (Apple Silicon Required) |
+| **OS Support** | macOS 27.0+ (Apple Silicon Required; legacy macOS 14–26 archive: v2.3.2) |
 
 ---
 
 ## 📦 Installation
 
-1. **Download**: Get the latest `SplatStereo.dmg` from the [official site](https://splatstereo.p-media.jp/).
+1. **Download**: Get the latest `SplatStereo-macOS27.dmg` from the [official site](https://splatstereo.p-media.jp/) or GitHub Releases.
 2. **Install**: Drag `SplatStereo.app` to your `Applications` folder.
 3. **Launch**: Double-click to open. The app is fully notarized by Apple for a secure experience.
 4. **AI Setup**: Go to `Settings (⌘,) > AI Model` to download the required model data (approx. 2.67GB).
