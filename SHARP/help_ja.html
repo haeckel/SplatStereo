@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SplatStereo ヘルプ - 公式マニュアル (v2.4.0)</title>
+    <title>SplatStereo ヘルプ - 公式マニュアル (v2.4.1)</title>
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <style>
@@ -1137,7 +1137,7 @@ footer {
 
         <main class="docs-content">
             <div class="lang-section" id="docs-ja">
-                <div class="lang-switch-info">日本語マニュアル / Japanese Manual [現在開発中] (v2.4.0)</div>
+                <div class="lang-switch-info">日本語マニュアル / Japanese Manual [現在開発中] (v2.4.1)</div>
                 
                 <!-- 1. イントロダクション -->
                 <section id="intro-ja">
@@ -1152,8 +1152,9 @@ footer {
                         <p>Appleの研究チームが開発した最新のCoreMLモデル「SHARP」および、急斜面のひび割れを防ぐ次世代モデル「InfiniSplat v1」に対応。本アプリにはAIモデル自体は同梱されておらず、ユーザー自身でダウンロードしてご利用いただく「Bring Your Own Model (BYOM)」方式を採用しています。用途に応じて「高速標準 (SHARP)」と「高品位 (InfiniSplat)」を自由に切り替えてご利用いただけます。</p>
                     </div>
                     <div class="highlight-box" style="margin-top: 15px; border-left: 4px solid #9b59b6;">
-                        <strong>■ 最新バージョン (v2.4.0 / v2.3.2 / v2.3.1) の新機能・強化ポイント</strong>
-                        <p>・<strong>v2.4.0 — Pure Swift SPZ v4 (静的 CZstd)・glTF 2.0 (<code>KHR_gaussian_splatting</code>)・高次 SH 整合 ＆ macOS 27.0+ 基盤統一</strong>: 外部 dylib 非依存の静的 <code>CZstd</code>（Zstandard v1.5.7）を組み込み、高圧縮 <code>.spz</code> v4 入出力（v1〜v3 読込互換・<code>SPZ_ADOBE_coordinate_system</code> 対応）および Khronos glTF 2.0 / GLB（<code>KHR_gaussian_splatting</code> / <code>KHR_gaussian_splatting_compression_spz_2</code>）入出力・書き出し UI・UTType／D&amp;D・<code>.ssplat</code> ラウンドトリップに対応しました。さらに <code>FastSplatPLYReader</code> の高次球面調和関数（SH0〜SH3）インターリーブ修正、<code>SplatStereoTests</code> 整備、および <strong>macOS 27.0+（Apple Silicon）</strong>ネイティブ基盤統一（<code>2026.12 · macOS 27 Native</code>・<code>update-macos27.json</code> チャネル移行、旧 macOS 14〜26 最終互換版は v2.3.2）を実施しました。<br>
+                        <strong>■ 最新バージョン (v2.4.1 / v2.4.0 / v2.3.2) の新機能・強化ポイント</strong>
+                        <p>・<strong>v2.4.1 — MPO / 空間写真 HEIC / SBS ステレオペア自動インポート ＆ 3DGS 生成シート通知</strong>: <code>StereoWAFTPairImporter</code> 統合および開くパネル・ドラッグ＆ドロップ・バッチ変換シート・<code>Info.plist</code> の拡張により、MPO・Apple 空間写真 HEIC・SBS ステレオペアをそのまま取り込めるようになりました。 ステレオペア（MPO / SBS / 空間写真）を検出した際、現行の 3DGS モデル（SHARP / InfiniSplat）は単眼入力仕様のため左眼画像から 3DGS ファイルを生成する旨を 3DGS 生成シートへ明示表示します。<br>
+                        ・<strong>v2.4.0 — Pure Swift SPZ v4 (静的 CZstd)・glTF 2.0 (<code>KHR_gaussian_splatting</code>)・高次 SH 整合 ＆ macOS 27.0+ 基盤統一</strong>: 外部 dylib 非依存の静的 <code>CZstd</code>（Zstandard v1.5.7）を組み込み、高圧縮 <code>.spz</code> v4 入出力（v1〜v3 読込互換・<code>SPZ_ADOBE_coordinate_system</code> 対応）および Khronos glTF 2.0 / GLB（<code>KHR_gaussian_splatting</code> / <code>KHR_gaussian_splatting_compression_spz_2</code>）入出力・書き出し UI・UTType／D&amp;D・<code>.ssplat</code> ラウンドトリップに対応しました。さらに <code>FastSplatPLYReader</code> の高次球面調和関数（SH0〜SH3）インターリーブ修正、<code>SplatStereoTests</code> 整備、および <strong>macOS 27.0+（Apple Silicon）</strong>ネイティブ基盤統一（<code>2026.12 · macOS 27 Native</code>・<code>update-macos27.json</code> チャネル移行、旧 macOS 14〜26 最終互換版は v2.3.2）を実施しました。<br>
                         ・<strong>v2.3.2 — 16-bit RGB+D 受信整合・StereoStudioCore 同期 ＆ ローカライズ整理</strong>: 48-bpp 16-bit RGB+D 受信整合を含む最新の <code>StereoStudioCore</code> へ同期し、生成キャンセル用キー（<code>cancel_generation_button</code>）の文脈分離および重複ローカライズキー解消を実施しました。<br>
                         ・<strong>v2.3.1 — 日英アプリ内ヘルプ言語切替 ＆ ドキュメント最新化（StudioDocumentationSupport）</strong>: アプリ内ヘルプウィンドウに日英言語ピッカーおよび言語連動のオンラインマニュアルボタンを追加し、ヘルプメニュー導線を整備しました。また、マニュアル・謝辞内の廃止済みモデル記述（Stable Diffusion 1.5）を整理し最新仕様へ同期しました。<br>
                         ・<strong>v2.3.0 — 2026.12 Shared Model Hub マイルストーン統合（StereoStudioCore v1.0.0）</strong>: 全 5 アプリ共通の AI モデル保存先（<code>~/Library/Application Support/StereoStudio/Models/</code>）でのモデル共有、<code>2DtoStereo</code> 連携、および About 画面への共通エディション名表示（<code>2026.12 · Shared Model Hub</code>）に対応しました。<br>

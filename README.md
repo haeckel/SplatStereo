@@ -1,6 +1,6 @@
 # SplatStereo 🌌
 
-[![Version](https://img.shields.io/badge/version-2.4.0-brightgreen.svg)](https://splatstereo.p-media.jp/)
+[![Version](https://img.shields.io/badge/version-2.4.1-brightgreen.svg)](https://splatstereo.p-media.jp/)
 [![Status](https://img.shields.io/badge/status-Active%20Development-orange.svg)](#development-status)
 [![Platform](https://img.shields.io/badge/platform-macOS%2027.0+-lightgrey.svg)](https://apple.co/macos)
 [![Technology](https://img.shields.io/badge/tech-3DGS%20%7C%20SPZ%20v4%20%7C%20glTF%202.0%20%7C%20Metal%20%7C%20CoreML-blue.svg)](https://splatstereo.p-media.jp/)
@@ -16,6 +16,10 @@ By leveraging Apple's cutting-edge **SHARP** technology, the state-of-the-art **
 ---
 
 ## 🚀 Key Features
+
+### 📷 MPO / Spatial HEIC / SBS Stereo Pair Auto-Import & 3DGS Stereo Detection Notice (v2.4.1)
+- **MPO / 空間写真 HEIC / SBS ステレオペア自動インポート ＆ `.mpo` / `.MPO` 全面対応**: `StereoWAFTPairImporter` 統合および開くパネル・ドラッグ＆ドロップ・バッチ変換シート・`Info.plist` の拡張により、MPO・Apple 空間写真 HEIC・SBS ステレオペアをそのまま取り込めるようになりました。
+- **3DGS 生成シートへのステレオペア検出通知表示**: ステレオペア（MPO / SBS / 空間写真）を検出した際、現行の 3DGS モデル（SHARP / InfiniSplat）は単眼入力仕様のため左眼画像から 3DGS ファイルを生成する旨を 3DGS 生成シートへ明示表示します。
 
 ### 🌟 SPZ v4 (CZstd), glTF 2.0 (`KHR_gaussian_splatting`), Higher-Order SH Parity & macOS 27.0+ Native Foundation (v2.4.0)
 - **Pure Swift SPZ v4 コーデック ＆ 静的 `CZstd`（v1〜v3 読込互換）**: 外部動的ライブラリ非依存の静的 `CZstd`（Zstandard v1.5.7, BSD 3-Clause）を組み込み、高圧縮 3DGS フォーマット `.spz` v4 の入出力（v1〜v3 読込互換・`SPZ_ADOBE_coordinate_system` 拡張対応）を実装しました。

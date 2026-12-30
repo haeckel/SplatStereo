@@ -4,6 +4,25 @@ SplatStereo は現在も継続的に開発中のアプリケーションです�
 
 ==================================================
 
+SplatStereo v2.4.1 リリースノート / Release Notes (2026.12.30)
+Edition: 2026.12 · macOS 27 Native（macOS 27.0+ ネイティブ世代）
+動作要件 / Requirement: macOS 27.0+ (Apple Silicon)
+※ macOS 14〜26 環境では最終互換版 v2.3.2 をご利用ください。
+
+【v2.4.1 新機能・改善点】
+- MPO / 空間写真 HEIC / SBS ステレオペア自動インポート ＆ `.mpo` / `.MPO` 全面対応:
+  - `StereoWAFTPairImporter` 統合および開くパネル・ドラッグ＆ドロップ・バッチ変換シート・`Info.plist` の拡張により、MPO・Apple 空間写真 HEIC・SBS ステレオペアをそのまま取り込めるようになりました。
+- 3DGS 生成シートへのステレオペア検出通知表示:
+  - ステレオペア（MPO / SBS / 空間写真）を検出した際、現行の 3DGS モデル（SHARP / InfiniSplat）は単眼入力仕様のため左眼画像から 3DGS ファイルを生成する旨を 3DGS 生成シートへ明示表示します。
+
+[v2.4.1 New Features & Improvements]
+- MPO, Spatial Photo HEIC & SBS Stereo Pair Auto-Import + Full `.mpo` Support:
+  - Integrated `StereoWAFTPairImporter` and enabled `.mpo` / `.MPO` across the Open panel, drag-and-drop, batch conversion sheet, and `Info.plist`.
+- Stereo Pair Detection Notice in 3DGS Generation Sheet:
+  - Displays a clear notice when a stereo pair (MPO / SBS / Spatial Photo) is detected, explaining that current monocular 3DGS models (SHARP / InfiniSplat) generate the 3DGS file from the left eye image.
+
+==================================================
+
 SplatStereo v2.4.0 リリースノート / Release Notes (2026.12.30)
 Edition: 2026.12 · macOS 27 Native（macOS 27.0+ ネイティブ世代）
 動作要件 / Requirement: macOS 27.0+ (Apple Silicon)
