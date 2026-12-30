@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 import StereoStudioCore
 
 struct BatchConversionSheet: View {
@@ -559,7 +560,11 @@ struct BatchConversionSheet: View {
         panel.allowsMultipleSelection = true
         panel.canChooseDirectories = true
         panel.canChooseFiles = true
-        panel.allowedContentTypes = [.image]
+        var imageTypes: [UTType] = [.image]
+        if let mpo = UTType(filenameExtension: "mpo") ?? UTType("public.mpo-image") {
+            imageTypes.append(mpo)
+        }
+        panel.allowedContentTypes = imageTypes
         
         if panel.runModal() == .OK {
             batchProcessor.inputURLs = panel.urls

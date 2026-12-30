@@ -4022,7 +4022,7 @@ struct ContentView: View {
     fileprivate func processDroppedURL(_ url: URL, shouldReset: Bool = true, sourceImageURL: URL? = nil) {
         let ext = url.pathExtension.lowercased()
         let is3DGS = SplatModelExporter.supported3DGSExtensions.contains(ext)
-        let isImage = ["png", "jpg", "jpeg", "heic", "webp"].contains(ext)
+        let isImage = ["png", "jpg", "jpeg", "heic", "webp", "mpo"].contains(ext)
         let isProject = ext == "ssplat" || ext == "json"
         
         DispatchQueue.main.async {
@@ -4419,7 +4419,7 @@ struct AIGenerationSheet: View {
         .dropDestination(for: URL.self) { items, location in
             if let url = items.first {
                 let ext = url.pathExtension.lowercased()
-                if ["png", "jpg", "jpeg", "heic", "webp"].contains(ext) {
+                if ["png", "jpg", "jpeg", "heic", "webp", "mpo"].contains(ext) {
                     self.inputImageURL = url
                     return true
                 }
@@ -5298,7 +5298,11 @@ struct AIGenerationSheet: View {
     
     private func selectImage() {
         let panel = NSOpenPanel()
-        panel.allowedContentTypes = [.image]
+        var imageTypes: [UTType] = [.image]
+        if let mpo = UTType(filenameExtension: "mpo") ?? UTType("public.mpo-image") {
+            imageTypes.append(mpo)
+        }
+        panel.allowedContentTypes = imageTypes
         
         let parentWindow = NSApp.windows.first { $0.isVisible && $0.isKeyWindow } ?? NSApp.keyWindow ?? NSApp.windows.first { $0.isVisible }
         
